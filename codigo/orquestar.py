@@ -52,9 +52,9 @@ def main():
     steps.extend([('Pruebas',[sys.executable,'-m','unittest','test_phillips','test_actualizar_datos','test_evolucion','test_articulo','test_actualizar_imacec','-v']),
                   ('Pruebas X-13',[sys.executable,'-m','unittest','test_ipc_x13','-v']),
                   ('Crear cuaderno',[sys.executable,'scripts/02_crear_cuaderno.py']),
-                  ('Ejecutar cuaderno y exportar gráficos',[sys.executable,'scripts/03_ejecutar_cuaderno.py']),
-                  ('Preparar sitio para GitHub Pages',[sys.executable,'scripts/04_crear_sitio.py'])])
+                  ('Ejecutar cuaderno y exportar gráficos',[sys.executable,'scripts/03_ejecutar_cuaderno.py'])])
     if args.articulo:steps.append(('Generar artículo comparado con octubre',[sys.executable,'scripts/06_generar_articulo.py']))
+    steps.append(('Preparar sitio para GitHub Pages',[sys.executable,'scripts/04_crear_sitio.py']))
     try:
         for label,command in steps:
             print(f'\n{label}',flush=True); start=time.monotonic()

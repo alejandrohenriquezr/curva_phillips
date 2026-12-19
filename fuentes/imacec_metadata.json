@@ -4,16 +4,16 @@
     "fuente": "scrape",
     "url": "https://si3.bcentral.cl/siete/ES/Siete/Cuadro/CAP_CCNN/MN_CCNN76/CCNN2018_IMACEC_01_A?idSerie=F032.IMC.IND.Z.Z.EP18.Z.Z.0.M",
     "actualizacion_bcch": "07.Dic.2026",
-    "sha256_respuesta": "eaa6474ecdebe1ef3a1deb68026a542439c11ab9aeef124be6c28f84239c58b9"
+    "sha256_respuesta": "54066ec048d46a73fd09ddcaae31867ce9722b49b2ecc3fb2ec61a57b946615e"
   },
   "imacec_sa": {
     "codigo": "F032.IMC.IND.Z.Z.EP18.Z.Z.1.M",
     "fuente": "scrape",
     "url": "https://si3.bcentral.cl/siete/ES/Siete/Cuadro/CAP_CCNN/MN_CCNN76/CCNN2018_IMACEC_03_A?idSerie=F032.IMC.IND.Z.Z.EP18.Z.Z.1.M",
     "actualizacion_bcch": "07.Dic.2026",
-    "sha256_respuesta": "c019fb61c323bd62bcfe23b20456e0565e279effebbd35dd091ef57ba024d744"
+    "sha256_respuesta": "2ae886b02b1c9a488d920baa287e90a133fe212bf81b1f149679fb60c40808d5"
   },
-  "descargado_utc": "2026-12-19T15:15:11.857461+00:00",
+  "descargado_utc": "2026-12-19T15:41:18.521705+00:00",
   "base": "Promedio 2018=100",
   "precision": "Índices publicados en la tabla web con un decimal; tasas calculadas son aproximadas y pueden diferir de tasas oficiales calculadas con mayor precisión.",
   "transformacion": "Color: variación interanual del promedio de tres índices originales del mes ENE. Panel: variación en 12 meses del índice desestacionalizado oficial, junto con IPC anual. Cierres de diciembre: promedio anual original IMACEC e IPC diciembre/diciembre; tamaño y color normalizados con las variaciones en 12 meses."
