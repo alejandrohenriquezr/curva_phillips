@@ -82,7 +82,7 @@ def generar():
         '[INE: empleo](https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion)',
         '[INE: remuneraciones](https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/remuneraciones-y-costos-laborales)',
         '[Banco Central de Chile: IMACEC](https://www.bcentral.cl/areas/estadisticas/imacec)',
-    ]
+    ])
     out=ROOT/'resultados'/archivo('articulo_linkedin.md');out.write_text('\n\n'.join(md)+'\n',encoding='utf8')
     (ROOT/'resultados'/archivo('comparacion_octubre.json')).write_text(json.dumps(comp,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print('Artículo generado:',out)
