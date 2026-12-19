@@ -39,10 +39,13 @@ class ActualizarTests(unittest.TestCase):
         self.assertTrue((self.root/'fuentes/actualizacion.json').is_file())
 
     def test_network_failure_preserves_all_sources(self):
+        # El BCCh puede estar en mantenimiento: actualizar no debe fallar,
+        # conserva los CSV existentes y continúa con las fuentes del INE.
         with patch('main.main',side_effect=self.ine), patch('actualizar_imacec.main',side_effect=TimeoutError('BCCh')):
-            with self.assertRaises(TimeoutError): actualizar(self.root)
+            manifest = actualizar(self.root)
+        self.assertIsNotNone(manifest)
         self.assertEqual(self.hashes(),self.before)
-        self.assertFalse((self.root/'fuentes/actualizacion.json').exists())
+        self.assertTrue((self.root/'fuentes/actualizacion.json').exists())
 
     def test_reduced_coverage_preserves_all_sources(self):
         import pandas as pd

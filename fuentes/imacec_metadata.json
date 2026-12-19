@@ -1,20 +1,20 @@
 {
   "imacec_original": {
     "codigo": "F032.IMC.IND.Z.Z.EP18.Z.Z.0.M",
+    "fuente": "scrape",
     "url": "https://si3.bcentral.cl/siete/ES/Siete/Cuadro/CAP_CCNN/MN_CCNN76/CCNN2018_IMACEC_01_A?idSerie=F032.IMC.IND.Z.Z.EP18.Z.Z.0.M",
     "actualizacion_bcch": "07.Dic.2026",
-    "endpoint_observaciones": "https://si3.bcentral.cl/Siete/ES/Siete/GetCuadroSearchSeriesObs",
-    "sha256_respuesta": "ea045c8271a7933322f2d4cadd49047d64f23aae2b5ae3ef1d9bebec8f8d32d7"
+    "sha256_respuesta": "eaa6474ecdebe1ef3a1deb68026a542439c11ab9aeef124be6c28f84239c58b9"
   },
   "imacec_sa": {
     "codigo": "F032.IMC.IND.Z.Z.EP18.Z.Z.1.M",
+    "fuente": "scrape",
     "url": "https://si3.bcentral.cl/siete/ES/Siete/Cuadro/CAP_CCNN/MN_CCNN76/CCNN2018_IMACEC_03_A?idSerie=F032.IMC.IND.Z.Z.EP18.Z.Z.1.M",
     "actualizacion_bcch": "07.Dic.2026",
-    "endpoint_observaciones": "https://si3.bcentral.cl/Siete/ES/Siete/GetCuadroSearchSeriesObs",
-    "sha256_respuesta": "2e68a76ca980e169b9690275b63909560bc3e0577549c7cb1d46ac2670c7ebae"
+    "sha256_respuesta": "c019fb61c323bd62bcfe23b20456e0565e279effebbd35dd091ef57ba024d744"
   },
-  "descargado_utc": "2026-12-19T14:20:08.040391+00:00",
+  "descargado_utc": "2026-12-19T15:15:11.857461+00:00",
   "base": "Promedio 2018=100",
-  "precision": "Índices publicados en la tabla web con un decimal; tasas calculadas son aproximaciones y pueden diferir de tasas oficiales calculadas con mayor precisión.",
-  "transformacion": "Color: variación interanual del promedio de tres índices originales centrado en el mes ENE. Panel: variación en 12 meses del índice desestacionalizado oficial, junto con IPC anual. Cierres de diciembre: promedio anual original IMACEC e IPC diciembre/diciembre; tamaño y color normalizados con las variaciones en 12 meses."
+  "precision": "Índices publicados en la tabla web con un decimal; tasas calculadas son aproximadas y pueden diferir de tasas oficiales calculadas con mayor precisión.",
+  "transformacion": "Color: variación interanual del promedio de tres índices originales del mes ENE. Panel: variación en 12 meses del índice desestacionalizado oficial, junto con IPC anual. Cierres de diciembre: promedio anual original IMACEC e IPC diciembre/diciembre; tamaño y color normalizados con las variaciones en 12 meses."
 }

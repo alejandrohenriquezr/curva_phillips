@@ -1,9 +1,9 @@
 {
-  "descargado_utc": "2026-12-19T14:20:08.528386+00:00",
+  "descargado_utc": "2026-12-19T15:15:12.204979+00:00",
   "periodo_comun": {
     "desde": "2011-01",
-    "hasta": "2026-09",
-    "n": 189
+    "hasta": "2026-10",
+    "n": 190
   },
   "cobertura": [
     {
@@ -22,8 +22,8 @@
     },
     {
       "serie": "ENE",
-      "desde": "2010-02",
-      "hasta": "2026-09",
+      "desde": "2010-03",
+      "hasta": "2026-10",
       "filas": 200,
       "faltantes": 0
     },
@@ -54,6 +54,6 @@
     "datos/ine_ene_chile.csv": "523de56f6e10e7502348d6f7830603bdfb1c5d8dfcd504b2e7fdd8d637902287",
     "datos/ine_ir_chile.csv": "0d549543e9d5e89cf258b4f5ab7a6672a373abfa590c9efc1c76f36285574f18",
     "datos/bcch_imacec_chile.csv": "3a334f493641b1be7953c1235f3f584718c2d1f6287d1daf40451b0af50b3337",
-    "fuentes/imacec_metadata.json": "28dbf318083be41bf6db325307b0dae42cd2483a64658b7b387905c4ab1a74af"
+    "fuentes/imacec_metadata.json": "5bc19138adda7607f2f93739bcc1ed76853a76df7885cfe3f7bb4ab3d060e2ab"
   }
 }

@@ -24,7 +24,19 @@ def actualizar(root=ROOT):
         (stage / 'fuentes').mkdir()
         (stage / 'datos').mkdir()
         descargar_ine(stage)
-        descargar_bcch(stage)
+        try:
+            descargar_bcch(stage)
+        except Exception as exc:
+            # El BCCh puede estar en mantenimiento; conservar los CSV existentes
+            # para no revertir las fuentes del INE que sí se descargaron.
+            print(f'Advertencia: no se pudo actualizar IMACEC del BCCh: {exc}')
+            import shutil as _shutil
+            for name in ('datos/bcch_imacec_chile.csv', 'fuentes/imacec_metadata.json'):
+                src = root / name
+                dst = stage / name
+                if src.exists():
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    _shutil.copy2(src, dst)
         data, coverage, _ = load_data(stage)
         csvs = [root / name for name in SOURCES if name.endswith('.csv')]
         if all(path.exists() for path in csvs):
