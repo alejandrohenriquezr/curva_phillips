@@ -28,41 +28,61 @@ def generar():
     base_path=ROOT/'configuracion/referencia_octubre_2026.json'
     base=json.loads(base_path.read_text(encoding='utf8'))
     comp=comparar(summary,base)
-    a=summary['final'];b=base['final']
-    sections=[('title','Inflación y empleo en Chile qué cambió desde octubre'),
-      ('p','Autor: '+NOMBRE),
-      ('h','Qué cambió y qué continúa sin cambio'),
-      ('p',f"Vuelvo sobre el análisis que preparé en octubre de 2026 para incorporar las nuevas publicaciones oficiales y revisar si cambia su lectura. La muestra común pasa de {base['n']} a {summary['n']} meses y avanza de {base['hasta']} a {summary['hasta']}: incorpora {len(comp['meses_nuevos'])} meses adicionales. La comparación utiliza IPC original en ambas ediciones."),
-      ('p',f"**Qué cambió.** En el nuevo cierre común, la desocupación pasa de {f(b['desocupacion'])}% a {f(a['desocupacion'])}% y la inflación anual de {f(b['ipc_anual'])}% a {f(a['ipc_anual'])}%. La variación anual de las remuneraciones reales pasa de {f(b['ir_real_anual'])}% a {f(a['ir_real_anual'])}%. Para cada indicador se comparan dos meses distintos, no un efecto causal."),
-      ('p',f"El IMACEC desestacionalizado anual pasa del {f(b['imacec_sa_anual'])}% mostrado en octubre al {f(a['imacec_sa_anual'])}% del nuevo cierre. Esta comparación mezcla información nueva y revisiones históricas: para el mismo {base['hasta']}, la tasa ahora es {f(summary['observaciones'][base['hasta']]['imacec_sa_anual'])}%, una revisión de {f(comp['cambios']['imacec_sa_anual']['revision_mes_base_pp'])} puntos porcentuales. Comparando el mes base revisado con el nuevo cierre, el cambio es {f(comp['cambios']['imacec_sa_anual']['cambio_desde_mes_base_revisado_pp'])} puntos. La tasa del nuevo cierre es {'negativa' if a['imacec_sa_anual']<0 else 'positiva o nula'}."),
-      ('p',f"**Qué se mantiene o cambia en la relación.** La correlación contemporánea de toda la muestra pasa de {f(base['correlacion'],3)} a {f(summary['correlacion'],3)}. Su signo actual es {'positivo' if summary['correlacion']>0 else 'negativo' if summary['correlacion']<0 else 'nulo'} y su magnitud absoluta es {'baja' if abs(summary['correlacion'])<.3 else 'moderada o alta'}. El parecido o la diferencia de coeficientes no demuestra estabilidad estructural ni causalidad entre precios y desempleo.")]
-    for c,nombre in [('desocupacion','desocupación'),('ipc_anual','inflación anual')]:
-        peak=comp['picos'][c];v=peak['actual']
-        sections.append(('p',f"El máximo de {nombre} {'permanece' if peak['sin_cambio'] else 'cambió y ahora se ubica'} en {f(v[c])}%, correspondiente a {v['mes']}."))
-    sections += [('h','Comparación de los cierres comunes'),('table',''),
-       ('p','Las diferencias de la tabla son puntos porcentuales entre las dos ediciones. Para la ENE, el mes identifica el centro del trimestre móvil: septiembre corresponde a agosto–octubre. Los registros de descarga no equivalen al mes de referencia estadístico.'),
-       ('h','Los datos más recientes no tienen todos la misma fecha')]
-    manifest=json.loads((ROOT/'fuentes/actualizacion.json').read_text(encoding='utf8'))
-    for row in manifest['cobertura']:
-        sections.append(('p',f"{row['serie']}: última observación disponible {row['hasta']}."))
-    sections.append(('p',f"La descarga conjunta fue validada el {manifest['descargado_utc']}. El gráfico termina en {summary['hasta']} porque requiere la intersección completa de empleo, precios, salarios y actividad. El promedio móvil centrado del IMACEC necesita también el mes siguiente; es un análisis retrospectivo. Los datos posteriores de una fuente individual no se mezclan con el cierre común de las demás."))
-    sections += secciones_evolucion(summary)
-    sections += [('h','Fuentes y reproducibilidad'),('p','INE: Encuesta Nacional de Empleo, IPC histórico empalmado e índice de remuneraciones reales empalmado. Banco Central de Chile: IMACEC original y desestacionalizado. Las tasas calculadas con índices publicados a un decimal son aproximadas.'),
-       ('p','INE IPC: https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor'),
-       ('p','INE empleo: https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion'),
-       ('p','INE remuneraciones: https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/remuneraciones-y-costos-laborales'),
-       ('p','BCCh IMACEC: https://www.bcentral.cl/areas/estadisticas/imacec'),
-       ('p','Código y gráfico actualizado: https://github.com/alejandrohenriquezr/curva_phillips · https://alejandrohenriquezr.github.io/curva_phillips/'),
-       ('p','Referencia de octubre: edición local 20261022_23_40 utilizada en la preparación del artículo; muestra 2011-01 a 2026-07, IPC original. La referencia y sus hashes se conservan en configuracion/referencia_octubre_2026.json. No se reconstruye la información disponible en tiempo real para cada mes histórico.')]
-    md=[]
-    for kind,text in sections:
-        if kind=='title': md.append('# '+text)
-        elif kind=='h': md.append('## '+text)
-        elif kind=='table':
-            table=[f"| Indicador | Edición octubre ({b['mes']}) | Cierre actual ({a['mes']}) | Diferencia (pp.) |",'| --- | ---: | ---: | ---: |']
-            for c,label in CAMPOS.items(): table.append(f"| {label} | {f(b[c])}% | {f(a[c])}% | {f(comp['cambios'][c]['diferencia_pp'])} |")
-            md.append('\n'.join(table))
-        else: md.append(text)
+    # La narrativa se recalcula con el último corte común, sin cifras fijas.
+    a=summary['final']
+    ev=summary['evolucion']
+    etapas=ev['etapas']
+    ref=ev['comparacion_previa']
+    pico=summary['extremos']['ipc_anual']['max']
+    pico_u=summary['extremos']['desocupacion']['max']
+    md=[
+        '# Chile después de la pandemia: ¿por qué bajar la inflación no ha sido suficiente?',
+        '¿Qué nos dicen los precios, el empleo y los salarios sobre la recuperación económica de Chile?',
+        'Autor: '+NOMBRE,
+        f"¿De qué sirve que la inflación disminuya si encontrar trabajo sigue siendo difícil? Para una familia que depende de sus ingresos laborales, ambas preocupaciones están relacionadas. Una afecta lo que puede comprar con su sueldo; la otra, la posibilidad de recibirlo.",
+        f"En {a['mes']}, la inflación anual fue de **{f(a['ipc_anual'])}%** y la desocupación de **{f(a['desocupacion'])}%**. Las remuneraciones reales variaron **{f(a['ir_real_anual'])}%** y la actividad económica desestacionalizada **{f(a['imacec_sa_anual'])}%** en doce meses.",
+        '## La inflación y el costo de vida',
+        f"El máximo de inflación anual de la muestra fue {f(pico['ipc_anual'])}% en {pico['mes']}. En el último mes común fue {f(a['ipc_anual'])}%, una diferencia de {f(a['ipc_anual']-pico['ipc_anual'])} puntos porcentuales.",
+        'Una inflación menor no significa necesariamente que el supermercado sea más barato. Por ejemplo, una canasta de $100.000 que aumenta 10% cuesta $110.000. Si luego aumenta 5%, cuesta $115.500. La inflación disminuyó, pero los precios siguieron aumentando. Es un ejemplo ilustrativo.',
+        '## Encontrar trabajo',
+        'La desocupación mide la proporción de la fuerza de trabajo que está desocupada, no la proporción de toda la población.',
+    ]
+    # Comparaciones por etapa: medias de tasas, no tasas acumuladas.
+    def medias(campo):
+        return '; '.join(f"{e['etapa']}: {f(e['metricas'][campo]['media'])}%" for e in etapas)
+    md.append('Desocupación promedio por etapa: '+medias('desocupacion')+'.')
+    if ref:
+        md.append(f"Respecto de {ref['mes_base']}, la desocupación del último mes común cambió {f(ref['desocupacion_cambio_pp'])} puntos porcentuales.")
+    md.extend([
+        '## ¿Qué ha pasado con el poder adquisitivo?',
+        'Variación anual promedio de las remuneraciones reales por etapa: '+medias('ir_real_anual')+'.',
+        f"En {a['mes']}, las remuneraciones reales variaron {f(a['ir_real_anual'])}% en doce meses. El índice mide una evolución promedio, no el aumento salarial de cada trabajador.",
+    ])
+    if ref:
+        md.append(f"Desde {ref['mes_base']}, el nivel del índice de remuneraciones reales cambió {f(ref['ir_real_nivel_cambio_pct'])}%. Para quien no encuentra empleo, esa evolución promedio puede estar lejos de reflejar su situación.")
+    md.extend([
+        '## Una economía que se recupera a distintas velocidades',
+        'Variación anual promedio del IMACEC desestacionalizado por etapa: '+medias('imacec_sa_anual')+'.',
+        f"En {a['mes']}, la actividad económica desestacionalizada varió {f(a['imacec_sa_anual'])}% respecto del mismo mes del año anterior.",
+    ])
+    if ref:
+        md.append(f"Respecto de {ref['mes_base']}, su nivel cambió {f(ref['imacec_nivel_cambio_pct'])}%. El nivel de actividad y su crecimiento reciente son conceptos distintos.")
+    md.extend([
+        '## ¿Hay que elegir entre controlar la inflación y generar empleo?',
+        'La curva de Phillips estudia la relación entre inflación y desempleo. Una menor desocupación puede estar asociada a mayores presiones inflacionarias bajo ciertas condiciones. No es una regla que se cumpla siempre.',
+        f"El máximo de desocupación de la muestra fue {f(pico_u['desocupacion'])}% en {pico_u['mes']}; el de inflación fue {f(pico['ipc_anual'])}% en {pico['mes']}.",
+        'La asociación observada no demuestra que una variable provoque la otra. Las expectativas, los cambios de oferta y los rezagos requieren un análisis adicional.',
+        '## ¿Qué entendemos por recuperación económica?',
+        '¿Podemos hablar de una recuperación completa cuando los precios, el empleo y los salarios evolucionan a ritmos diferentes? ¿Qué indicadores deberían tener mayor peso al evaluar si mejoran las condiciones de vida de las personas?',
+        '## Sobre los datos',
+        f"La muestra comprende {summary['n']} meses comunes, entre {summary['desde']} y {summary['hasta']}. "+ev['regla'],
+        'Las medias de tasas anuales no son crecimientos acumulados. El mes de la ENE corresponde al centro del trimestre móvil. El último mes común puede ser anterior al último dato publicado por cada fuente.',
+        '## Fuentes',
+        '[INE: IPC](https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor)',
+        '[INE: empleo](https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion)',
+        '[INE: remuneraciones](https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/remuneraciones-y-costos-laborales)',
+        '[Banco Central de Chile: IMACEC](https://www.bcentral.cl/areas/estadisticas/imacec)',
+    ]
     out=ROOT/'resultados'/archivo('articulo_linkedin.md');out.write_text('\n\n'.join(md)+'\n',encoding='utf8')
     (ROOT/'resultados'/archivo('comparacion_octubre.json')).write_text(json.dumps(comp,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print('Artículo generado:',out)
