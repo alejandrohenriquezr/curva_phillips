@@ -23,7 +23,9 @@ def main():
     data_options.add_argument('--actualizar-datos',dest='actualizar_datos',action='store_true',help='Descargar fuentes oficiales (predeterminado)')
     data_options.add_argument('--sin-actualizar-datos',dest='actualizar_datos',action='store_false',help='Usar explícitamente el corte local sin conexión')
     p.set_defaults(actualizar_datos=True)
+    p.add_argument('--articulo',action='store_true',help='Generar artículo Markdown comparado con octubre de 2026; requiere IPC original')
     args=p.parse_args()
+    if args.articulo and args.ipc!='original':p.error('--articulo requiere --ipc original para comparar el mismo IPC que en octubre')
     try: args.fecha=normalizar_fecha(args.fecha)
     except ValueError: p.error('--fecha debe ser AAAAMMDD_HH_MM, por ejemplo 20260924_07_32')
     modules=['pandas','numpy','plotly','matplotlib','nbformat','nbclient','ipykernel','notebook','requests','openpyxl','holidays']
@@ -47,11 +49,12 @@ def main():
     if args.actualizar_datos:steps.append(('Actualizar y validar fuentes oficiales',[sys.executable,'scripts/01_actualizar_datos.py']))
     env['PHILLIPS_SIN_ACTUALIZAR']='1'  # El cuaderno reutiliza el corte de esta ejecución.
     log['origen_datos']='descarga_oficial' if args.actualizar_datos else 'corte_local'
-    steps.extend([('Pruebas',[sys.executable,'-m','unittest','test_phillips','test_actualizar_datos','test_evolucion','-v']),
+    steps.extend([('Pruebas',[sys.executable,'-m','unittest','test_phillips','test_actualizar_datos','test_evolucion','test_articulo','test_actualizar_imacec','-v']),
                   ('Pruebas X-13',[sys.executable,'-m','unittest','test_ipc_x13','-v']),
                   ('Crear cuaderno',[sys.executable,'scripts/02_crear_cuaderno.py']),
                   ('Ejecutar cuaderno y exportar gráficos',[sys.executable,'scripts/03_ejecutar_cuaderno.py']),
                   ('Preparar sitio para GitHub Pages',[sys.executable,'scripts/04_crear_sitio.py'])])
+    if args.articulo:steps.append(('Generar artículo comparado con octubre',[sys.executable,'scripts/06_generar_articulo.py']))
     try:
         for label,command in steps:
             print(f'\n{label}',flush=True); start=time.monotonic()
@@ -61,6 +64,7 @@ def main():
             if label=='Actualizar y validar fuentes oficiales':
                 log['actualizacion_fuentes']=json.loads((ROOT/'fuentes'/'actualizacion.json').read_text(encoding='utf-8'))
         outputs=[ROOT/'cuadernos'/f'{prefix}_Curva_de_Phillips.ipynb',ROOT/'resultados'/f'{prefix}_phillips_animado.html', ROOT/'site_pages'/'index.html']
+        if args.articulo:outputs.append(ROOT/'resultados'/f'{prefix}_articulo_linkedin.md')
         for path in outputs:
             if not path.is_file() or not path.stat().st_size:raise RuntimeError(f'Falta resultado: {path}')
         log['estado']='correcto';log['archivos']=[str(x) for x in outputs]

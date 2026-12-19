@@ -152,3 +152,9 @@ La firma se configura en `configuracion/autor.json`. Aparece en la cabecera del 
 Los comandos se ejecutan desde la raíz. El comando habitual es `python scripts/05_ejecutar_todo.py`; no es necesario ejecutar cada etapa por separado.
 
 El modo X-13 evalúa composición semanal y feriados nacionales de Chile mediante AICC; no impone su retención. Consulta la sección de calendario en [la metodología](documentos/METODOLOGIA.md). Las fechas, conteos, selección y diagnósticos quedan en la carpeta X-13 de cada edición.
+
+## Actualización del artículo frente a octubre de 2026
+
+Ejecuta `python scripts/05_ejecutar_todo.py --articulo` para descargar las cuatro fuentes, validar el análisis, generar el sitio y un artículo Markdown nuevo. El artículo abre con cambios y continuidades frente al corte de octubre, distingue meses nuevos de revisiones históricas y conserva autoría. La referencia original e inmutable está en `configuracion/referencia_octubre_2026.json`. Usa IPC original para comparar tratamientos iguales; no genera documentos Word ni publica automáticamente en LinkedIn.
+
+Los archivos `resultados/*_articulo_linkedin.md` y `*_comparacion_octubre.json` son salidas locales, no se versionan ni se enlazan en Pages. La publicación manual de Pages también los genera y los conserva durante 30 días en el artefacto `articulo-linkedin` de GitHub Actions. Las salidas ordinarias permanecen disponibles sin la opción `--articulo`.

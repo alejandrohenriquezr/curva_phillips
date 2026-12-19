@@ -6,6 +6,8 @@ import json
 import re
 import urllib.request
 import pandas as pd
+import requests
+import html
 
 ROOT = Path(__file__).resolve().parents[1]
 SERIES = {
@@ -33,14 +35,28 @@ def main(root=ROOT):
     columns, metadata = {}, {}
     for name,(table,code) in SERIES.items():
         url=f'https://si3.bcentral.cl/siete/ES/Siete/Cuadro/CAP_CCNN/MN_CCNN76/{table}?idSerie={code}'
-        raw=urllib.request.urlopen(url, timeout=60).read()
+        session=requests.Session()
+        response=session.get(url,timeout=60);response.raise_for_status()
+        raw=response.content
         page=raw.decode('utf-8')
         if code not in page:
             raise ValueError('Identificador de serie no encontrado')
-        columns[name]=parse_observations(page)
-        updated=re.search(r'Actualizado:\s*([^<]+)', page)
+        observaciones=page
+        endpoint=None
+        if not re.search(r'<table[^>]*id="listaObsHtmlAll"',page):
+            token=re.search(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"',page)
+            if not token: raise ValueError('BDE: falta formulario público de observaciones')
+            endpoint='https://si3.bcentral.cl/Siete/ES/Siete/GetCuadroSearchSeriesObs'
+            observations=session.post(endpoint,data={'serieId':code,'frecuencia':'MONTHLY',
+                'calculo':'NONE','decimales':1,'idCuadro':table,
+                '__RequestVerificationToken':html.unescape(token[1])},timeout=60)
+            observations.raise_for_status()
+            observaciones=observations.json().get('obsHtmlAll','')
+            raw=observations.content
+        columns[name]=parse_observations(observaciones)
+        updated=re.search(r'(?:Actualizado:|actualizaci(?:ó|&#243;)n:</span>\s*<span[^>]*>)\s*([^<]+)', page,re.I)
         metadata[name]={'codigo':code,'url':url,'actualizacion_bcch':updated[1].strip() if updated else None,
-                        'sha256_respuesta':hashlib.sha256(raw).hexdigest()}
+                        'endpoint_observaciones':endpoint,'sha256_respuesta':hashlib.sha256(raw).hexdigest()}
     data=pd.DataFrame(columns).rename_axis('fecha')
     if data.isna().any().any():
         raise ValueError('Las dos series tienen coberturas diferentes')

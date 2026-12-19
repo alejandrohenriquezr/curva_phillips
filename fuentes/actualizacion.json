@@ -1,59 +1,59 @@
 {
-  "descargado_utc": "2026-10-24T01:47:33.637883+00:00",
+  "descargado_utc": "2026-12-19T14:09:13.757773+00:00",
   "periodo_comun": {
     "desde": "2011-01",
-    "hasta": "2026-07",
-    "n": 187
+    "hasta": "2026-09",
+    "n": 189
   },
   "cobertura": [
     {
       "serie": "IPC",
       "desde": "2009-12",
-      "hasta": "2026-09",
-      "filas": 202,
+      "hasta": "2026-11",
+      "filas": 204,
       "faltantes": 13
     },
     {
       "serie": "IR real",
       "desde": "2010-01",
-      "hasta": "2026-08",
-      "filas": 200,
+      "hasta": "2026-10",
+      "filas": 202,
       "faltantes": 12
     },
     {
       "serie": "ENE",
       "desde": "2010-02",
-      "hasta": "2026-07",
-      "filas": 198,
+      "hasta": "2026-09",
+      "filas": 200,
       "faltantes": 0
     },
     {
       "serie": "IMACEC original",
       "desde": "1996-01",
-      "hasta": "2026-08",
-      "filas": 368,
+      "hasta": "2026-10",
+      "filas": 370,
       "faltantes": 0
     },
     {
       "serie": "IMACEC desestacionalizado",
       "desde": "1996-01",
-      "hasta": "2026-08",
-      "filas": 368,
+      "hasta": "2026-10",
+      "filas": 370,
       "faltantes": 0
     },
     {
       "serie": "IMACEC promedio 3m interanual",
       "desde": "1996-01",
-      "hasta": "2026-08",
-      "filas": 368,
+      "hasta": "2026-10",
+      "filas": 370,
       "faltantes": 14
     }
   ],
   "sha256": {
-    "datos/ine_ipc_chile.csv": "8af8b16fecb3bf6480d23b080d7f03c84615613c8a415387e26b1b5179fb3201",
-    "datos/ine_ene_chile.csv": "9bcc3cadb1e3db13635a09c990be983a261e4ac90a6f877c02f89469befaab52",
-    "datos/ine_ir_chile.csv": "56c0be8e9c520bce46c3755a980ecfd94221709e562f371decb3b6bc45c55855",
-    "datos/bcch_imacec_chile.csv": "d2420408e63d2034ef9ba1782ac842835dc38dc980def7f044df80d75f7e7bde",
-    "fuentes/imacec_metadata.json": "79c1b630a0afa09f8bd8cb5d4eb174fc4dea4806b4dbdb88511fe44522854cdb"
+    "datos/ine_ipc_chile.csv": "b1644baa42c6cc0b1be0f2233f258e9c660e75edaebb4bea03fb6adc973e8b20",
+    "datos/ine_ene_chile.csv": "523de56f6e10e7502348d6f7830603bdfb1c5d8dfcd504b2e7fdd8d637902287",
+    "datos/ine_ir_chile.csv": "0d549543e9d5e89cf258b4f5ab7a6672a373abfa590c9efc1c76f36285574f18",
+    "datos/bcch_imacec_chile.csv": "3a334f493641b1be7953c1235f3f584718c2d1f6287d1daf40451b0af50b3337",
+    "fuentes/imacec_metadata.json": "68bd6396437f4695ffd618210f761d03e038775c31a1896a5ee83c897c50f5a1"
   }
 }

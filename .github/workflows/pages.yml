@@ -32,7 +32,14 @@ jobs:
             dependencias/requirements-notebook.txt
       - run: python -m pip install -r dependencias/requirements-completo.txt
       - name: Descargar fuentes oficiales y generar análisis firmado
-        run: python scripts/05_ejecutar_todo.py
+        run: python scripts/05_ejecutar_todo.py --articulo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: articulo-linkedin
+          path: |
+            resultados/*_articulo_linkedin.md
+            resultados/*_comparacion_octubre.json
+          retention-days: 30
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
