@@ -13,7 +13,7 @@
     "endpoint_observaciones": "https://si3.bcentral.cl/Siete/ES/Siete/GetCuadroSearchSeriesObs",
     "sha256_respuesta": "2e68a76ca980e169b9690275b63909560bc3e0577549c7cb1d46ac2670c7ebae"
   },
-  "descargado_utc": "2026-12-19T14:09:13.649767+00:00",
+  "descargado_utc": "2026-12-19T14:20:08.040391+00:00",
   "base": "Promedio 2018=100",
   "precision": "Índices publicados en la tabla web con un decimal; tasas calculadas son aproximaciones y pueden diferir de tasas oficiales calculadas con mayor precisión.",
   "transformacion": "Color: variación interanual del promedio de tres índices originales centrado en el mes ENE. Panel: variación en 12 meses del índice desestacionalizado oficial, junto con IPC anual. Cierres de diciembre: promedio anual original IMACEC e IPC diciembre/diciembre; tamaño y color normalizados con las variaciones en 12 meses."
