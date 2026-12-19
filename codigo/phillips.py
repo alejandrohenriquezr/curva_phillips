@@ -21,7 +21,7 @@ MESES = dict(zip(['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agos
 COL_U = 'Tasa de desocupación [1] - tasa (%)'
 ACTIVITY_COLORS = [[0, '#d97706'], [.5, '#f7f7f2'], [1, '#2166ac']]
 
-def load_imacec(root=ROOT, alignment='central'):
+def load_imacec(root=ROOT, alignment='final'):
     """Promedio de niveles, luego variación anual; nunca promedio de tasas."""
     d=unique_months(pd.read_csv(Path(root)/'datos/bcch_imacec_chile.csv',parse_dates=['fecha']), 'IMACEC')
     if not d.fecha.equals(pd.Series(pd.date_range(d.fecha.min(),d.fecha.max(),freq='MS'),name='fecha')):
@@ -44,7 +44,7 @@ def unique_months(df, name):
         raise ValueError(f'{name}: fechas ausentes o duplicadas')
     return df.sort_values('fecha').reset_index(drop=True)
 
-def load_data(root=ROOT, alignment='central', ipc_ajuste='original'):
+def load_data(root=ROOT, alignment='final', ipc_ajuste='original'):
     if alignment not in ('central', 'final'):
         raise ValueError('alignment debe ser central o final')
     if ipc_ajuste not in ('original','sa'):raise ValueError('ipc_ajuste debe ser original o sa')

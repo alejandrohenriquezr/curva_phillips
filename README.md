@@ -104,9 +104,9 @@ En el cuaderno, cambia `ACTUALIZAR_DATOS = False`. No es una actualización de f
 
 ## Leer el gráfico y las comparaciones
 
-El eje horizontal es la desocupación ENE y el vertical la inflación a doce meses. El área representa la magnitud de la variación anual del IR real; su signo se consulta en el tooltip. El color representa la variación interanual del promedio móvil centrado de tres niveles originales del IMACEC. El panel inferior compara tasas anuales de IMACEC desestacionalizado e IPC y marca los cierres de diciembre.
+El eje horizontal es la desocupación ENE y el vertical la inflación a doce meses. El área representa la magnitud de la variación anual del IR real; su signo se consulta en el tooltip. El color representa la variación interanual del promedio móvil de tres niveles originales del IMACEC. El panel inferior compara tasas anuales de IMACEC desestacionalizado e IPC y marca los cierres de diciembre.
 
-ENE se asigna al mes central del trimestre móvil. El promedio centrado de actividad necesita el mes siguiente: es una comparación retrospectiva, no una reconstrucción de la información conocida en tiempo real. No se rellenan faltantes ni se suman tasas interanuales para obtener crecimientos acumulados.
+ENE se asigna al mes final del trimestre móvil. El promedio móvil de actividad no necesita el mes siguiente: es una comparación retrospectiva, no una reconstrucción de la información conocida en tiempo real. No se rellenan faltantes ni se suman tasas interanuales para obtener crecimientos acumulados.
 
 La línea del 3% es la meta de inflación a horizonte de dos años. La banda 8,0–8,5% y su punto medio 8,25% son una referencia histórica de NAIRU para 2024-T3, no una estimación actual del proyecto. Consulta [la metodología](documentos/METODOLOGIA.md) y [las referencias](fuentes/REFERENCIAS.md).
 

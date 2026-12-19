@@ -20,12 +20,12 @@ class PhillipsTests(unittest.TestCase):
         ipc=ipc[ipc.Glosa.eq('IPC General')]
         self.assertGreater(len(d),12)
         pd.testing.assert_series_equal(d.fecha,pd.Series(pd.date_range(d.fecha.min(),d.fecha.max(),freq='MS'),name='fecha'))
-        self.assertEqual(d.fecha_final_ene.iloc[-1],d.fecha.iloc[-1]+pd.DateOffset(months=1))
+        self.assertEqual(d.fecha_central_ene.iloc[-1],d.fecha.iloc[-1]-pd.DateOffset(months=1))
         ipc['fecha']=pd.to_datetime(dict(year=ipc['Año'],month=ipc['Mes'],day=1))
         expected=d[['fecha']].merge(ipc[['fecha','Variación 12 Meses (%)']],on='fecha',validate='one_to_one')
         np.testing.assert_allclose(d.ipc_anual,expected['Variación 12 Meses (%)'])
-        final,_,_=load_data(alignment='final')
-        matched=d[['fecha_final_ene','desocupacion']].merge(final[['fecha','desocupacion']],left_on='fecha_final_ene',right_on='fecha')
+        central,_,_=load_data(alignment='central')
+        matched=d[['fecha','desocupacion']].merge(central[['fecha_final_ene','desocupacion']],left_on='fecha',right_on='fecha_final_ene')
         np.testing.assert_allclose(matched.desocupacion_x,matched.desocupacion_y)
     def test_frames_trail_and_signed_sizes(self):
         d,_,_=load_data()
@@ -63,14 +63,14 @@ class PhillipsTests(unittest.TestCase):
         self.assertGreater(f.layout.xaxis.range[1],8.5)
 
     def test_imacec_calendar_average_and_annual_ratio(self):
-        d=load_imacec().set_index('fecha')
+        central=load_imacec(alignment='central').set_index('fecha')
         raw=pd.read_csv(ROOT/'datos/bcch_imacec_chile.csv',parse_dates=['fecha']).set_index('fecha')
         current=raw.loc['2026-05-01':'2026-07-01','imacec_original'].mean()
         previous=raw.loc['2025-05-01':'2025-07-01','imacec_original'].mean()
-        self.assertAlmostEqual(d.loc['2026-06-01','imacec_promedio_anual'],100*(current/previous-1))
-        self.assertTrue(pd.isna(d.iloc[-1].imacec_promedio_anual))
+        self.assertAlmostEqual(central.loc['2026-06-01','imacec_promedio_anual'],100*(current/previous-1))
+        self.assertTrue(pd.isna(central.iloc[-1].imacec_promedio_anual))
         final=load_imacec(alignment='final').set_index('fecha')
-        self.assertAlmostEqual(final.loc['2026-07-01','imacec_promedio_anual'],d.loc['2026-06-01','imacec_promedio_anual'])
+        self.assertAlmostEqual(final.loc['2026-07-01','imacec_promedio_anual'],central.loc['2026-06-01','imacec_promedio_anual'])
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder)/'datos').mkdir()
             raw.drop(pd.Timestamp('2025-06-01')).to_csv(Path(folder)/'datos/bcch_imacec_chile.csv')
