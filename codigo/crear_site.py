@@ -4,6 +4,8 @@ Incorpora el artículo de LinkedIn (si existe) al inicio de index.html,
 seguido del gráfico interactivo.
 """
 import html
+import base64
+import zlib
 import re
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
@@ -93,6 +95,33 @@ def construir():
     if articulo_path:
         articulo_md = articulo_path.read_text(encoding='utf-8')
         articulo_html = md_a_html(articulo_md)
+        # Restaurar las imágenes originales del documento editorial sin depender de Drive.
+        recursos = ROOT/'recursos'/'editorial'
+        destino = site/'editorial'
+        destino.mkdir(exist_ok=True)
+        for nombre in ('image1.gif','image2.png','image3.png'):
+            partes = sorted(recursos.glob(nombre+'.deflate.*.b64'))
+            if not partes:
+                raise ValueError('Falta recurso editorial: '+nombre)
+            comprimido = base64.b64decode(''.join(p.read_text(encoding='ascii') for p in partes), validate=True)
+            (destino/nombre).write_bytes(zlib.decompress(comprimido, -15))
+        ipc = 'https://alejandrohenriquezr.github.io/IPC_Y_CBA_Chile/'
+        phillips = 'https://github.com/alejandrohenriquezr/curva_phillips'
+        def figura(nombre, alt, url, fuente):
+            return (f'<figure class="editorial"><a href="{url}"><img src="editorial/{nombre}" alt="{alt}" loading="lazy"></a>'
+                    f'<figcaption>Fuente: <a href="{url}">{fuente}</a>. Imagen de la edición editorial de diciembre de 2026.</figcaption></figure>')
+        # Ubicar cada recurso junto al párrafo correspondiente del documento.
+        for inicio, nombre, alt, url, fuente in (
+            ('Pensemos en una canasta','image2.png','Ilustración del IPC',''+ipc,'IPC Ranking interactivo'),
+            ('Entre el máximo','image1.gif','Evolución animada del IPC',ipc,'IPC Ranking interactivo'),
+            ('Los datos chilenos muestran','image3.png','Gráfico de la curva de Phillips',phillips,'Chile - Curva de Phillips'),
+        ):
+            patron = r'(<p>'+re.escape(inicio)+r'.*?</p>)'
+            articulo_html, n = re.subn(patron, lambda m: m.group(1)+figura(nombre,alt,url,fuente), articulo_html, count=1, flags=re.S)
+            if n != 1:
+                raise ValueError('No se encontró ubicación editorial: '+inicio)
+        articulo_html += f'<p><a href="{ipc}">IPC Evolución temporal interactiva</a></p>'
+        articulo_html += '<p><a href="#analisis-tecnico">Análisis interactivo: Curva de Phillips de Chile</a></p>'
         shutil.copy2(articulo_path, site/'resultados'/articulo_path.name)
         articulo_descarga = f'<p class="meta"><a href="resultados/{articulo_path.name}" download>Descargar artículo (Markdown)</a></p>'
     # Evitar que un sitio generado anteriormente conserve páginas retiradas.
@@ -100,7 +129,7 @@ def construir():
         (site/name).unlink(missing_ok=True)
     shutil.copy2(ROOT/'cuadernos'/archivo('Curva_de_Phillips.ipynb'),site/'Curva_de_Phillips.ipynb')
     (site/'.nojekyll').write_text('',encoding='utf-8')
-    css='''body{margin:0;background:#f7f7f2;color:#172b4d;font:17px/1.6 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:40px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.15}h2{margin-top:2em}a{color:#2166ac}nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin:28px 0}.grafico{width:100%;border:1px solid #d7dfe4;background:white;border-radius:8px;overflow:visible}.grafico>div{max-width:100%}img{max-width:100%;height:auto}.autoria{border-left:3px solid #2166ac;padding-left:18px;font-size:15px}.meta{color:#516477}article{max-width:850px}section.articulo{max-width:850px;margin-bottom:40px;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:8px}section.articulo h1{font-size:clamp(24px,4vw,32px);margin-top:0}section.articulo h2{font-size:clamp(20px,3vw,24px)}section.articulo p{line-height:1.7;margin:1em 0}section.articulo strong{color:#0f172a}section.articulo table{width:100%;border-collapse:collapse;margin:1em 0;font-size:14px}section.articulo td{border:1px solid #cbd5e1;padding:6px 8px}section.articulo a{color:#2166ac;text-decoration:underline}footer{margin-top:40px;font-size:14px}.portada{background:#173653;color:white;padding:36px;border-radius:12px}.portada .meta,.portada a{color:#dbeafe}.portada h1{max-width:850px}.indicadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:24px 0}.indicador{background:white;border:1px solid #d7dfe4;border-radius:10px;padding:18px}.indicador span{display:block;font-size:14px}.indicador strong{display:block;font-size:30px;color:#173653}section.articulo{margin:24px auto;max-width:760px;padding:clamp(16px,4vw,36px)}details{background:white;padding:20px;border-radius:10px}summary{cursor:pointer;font-weight:700}'''
+    css='''body{margin:0;background:#f7f7f2;color:#172b4d;font:17px/1.6 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:40px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.15}h2{margin-top:2em}a{color:#2166ac}nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin:28px 0}.grafico{width:100%;border:1px solid #d7dfe4;background:white;border-radius:8px;overflow:visible}.grafico>div{max-width:100%}img{max-width:100%;height:auto}.autoria{border-left:3px solid #2166ac;padding-left:18px;font-size:15px}.meta{color:#516477}article{max-width:850px}section.articulo{max-width:850px;margin-bottom:40px;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:8px}section.articulo h1{font-size:clamp(24px,4vw,32px);margin-top:0}section.articulo h2{font-size:clamp(20px,3vw,24px)}section.articulo p{line-height:1.7;margin:1em 0}section.articulo strong{color:#0f172a}section.articulo table{width:100%;border-collapse:collapse;margin:1em 0;font-size:14px}section.articulo td{border:1px solid #cbd5e1;padding:6px 8px}section.articulo a{color:#2166ac;text-decoration:underline}footer{margin-top:40px;font-size:14px}.portada{background:#173653;color:white;padding:36px;border-radius:12px}.portada .meta,.portada a{color:#dbeafe}.portada h1{max-width:850px}.indicadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:24px 0}.indicador{background:white;border:1px solid #d7dfe4;border-radius:10px;padding:18px}.indicador span{display:block;font-size:14px}.indicador strong{display:block;font-size:30px;color:#173653}section.articulo{margin:24px auto;max-width:760px;padding:clamp(16px,4vw,36px)}details{background:white;padding:20px;border-radius:10px}summary{cursor:pointer;font-weight:700}figure.editorial{margin:24px 0}figure.editorial img{display:block;width:100%;height:auto;border-radius:6px}figure.editorial figcaption{font-size:13px;color:#516477;margin-top:8px}'''
     def page(title,body):
         return (f'<!doctype html><html lang="es"><head><meta charset="utf-8">'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -121,7 +150,7 @@ def construir():
           '<p>Inflación, desocupación, remuneraciones reales y actividad. Análisis descriptivo con las últimas fuentes oficiales disponibles; la muestra termina en el último mes común completo.</p>'
           f'{tarjetas}<section class="articulo">{re.sub(r"<h1>.*?</h1>", "", articulo_html, count=1)}</section>'
           f'{articulo_descarga}'
-          '<details><summary>Explorar el análisis técnico y los datos</summary><nav aria-label="Resultados"><a href="Curva_de_Phillips.ipynb" download>Cuaderno ejecutado</a>'
+          '<details id="analisis-tecnico"><summary>Explorar el análisis técnico y los datos</summary><nav aria-label="Resultados"><a href="Curva_de_Phillips.ipynb" download>Cuaderno ejecutado</a>'
           f'<a href="{plot}">Abrir gráfico completo</a></nav>'
           f'<section class="grafico" aria-label="Gráfico interactivo de Phillips">{embedded}</section>'
           '<p>El gráfico permite reproducir y seleccionar meses. La asociación observada no identifica causalidad ni constituye una recomendación monetaria.</p>'
