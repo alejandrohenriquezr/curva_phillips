@@ -51,15 +51,18 @@ def generar():
     q=round(a['ipc_anual'],1)
     v1=100000*(1+p/100)
     v2=v1*(1+q/100)
+    # La edición de diciembre contextualiza la muestra común con el IPC posterior indicado por el autor.
+    # En ediciones futuras, el titular vuelve a utilizar la observación común calculada.
+    ipc_actual_editorial = 'noviembre de 2026 se situó en 4,8%' if summary['hasta'] == '2026-10' else f"{fecha(a['mes'])} se situó en {f(q,1)}%"
     md=[
         '# Chile después de la pandemia: ¿por qué bajar la inflación no ha sido suficiente?',
-        'Los precios aumentan más lentamente que en 2022, pero la desocupación sigue por encima de los niveles previos a la pandemia. ¿Qué nos dicen los datos sobre la recuperación económica de Chile?' if a['ipc_anual']<pico['ipc_anual'] and ref['desocupacion_cambio_pp']>0 else '¿Qué nos dicen los precios, el empleo y los salarios sobre la recuperación económica de Chile?',
         'Autor: '+NOMBRE,
-        '¿De qué sirve que la inflación disminuya si encontrar trabajo sigue siendo difícil? Para una familia que depende de sus ingresos laborales, ambas preocupaciones están estrechamente relacionadas: una afecta lo que puede comprar con su sueldo; la otra, la posibilidad de tenerlo.',
-        f"En {fecha(pico['mes'])}, la inflación anual alcanzó un {f(p,1)}%, mientras que en {fecha(a['mes'])} se situó en {f(q,1)}%. La desocupación llegó a {f(a['desocupacion'],1)}%, frente al {f(pre['metricas']['desocupacion']['final'],1)}% de {fecha(pre['hasta'])}, antes de la pandemia.",
-        f"Estas cifras forman parte de un análisis de {summary['n']} meses, entre {fecha(summary['desde'])} y {fecha(summary['hasta'])}, elaborado con información del INE y del Banco Central de Chile.",
+        'Los precios aumentan más lentamente que en 2022, pero la desocupación sigue por encima de los niveles previos a la pandemia. ¿Qué nos dicen los datos sobre la recuperación económica de Chile?' if a['ipc_anual']<pico['ipc_anual'] and ref['desocupacion_cambio_pp']>0 else '¿Qué nos dicen los precios, el empleo y los salarios sobre la recuperación económica de Chile?',
+        'Una sociedad que busca tener altos niveles de ocupación, debe saber que ello aumenta la disponibilidad de recursos, lo que a su vez aumenta la demanda y a mayor demanda, aumentan los precios; un aumento en los precios se traduce en una aceleración de la inflación. Para una familia que depende de sus ingresos laborales, ambas preocupaciones están estrechamente relacionadas: una afecta lo que puede comprar con su sueldo; la otra, la posibilidad de tenerlo.',
+        f"En {fecha(pico['mes'])}, la inflación anual alcanzó un {f(p,1)}%, mientras que en {ipc_actual_editorial}. La desocupación llegó a {f(a['desocupacion'],1)}%, frente al {f(pre['metricas']['desocupacion']['final'],1)}% de {fecha(pre['hasta'])}, antes de la pandemia.",
+        f"Estas cifras forman parte de un análisis de {summary['n']} meses, desde {fecha(summary['desde'])}, elaborado con información del INE y del Banco Central de Chile.",
         '## La inflación bajó, pero los precios no volvieron atrás' if 0<q<p else '## La inflación y el costo de vida',
-        'Una inflación positiva menor no significa que el supermercado sea más barato. Significa que, en promedio, los precios aumentan a un ritmo más lento.',
+        'Una inflación positiva menor no significa que el supermercado sea más barato, significa que en promedio, los precios aumentan a un ritmo más lento.',
         f"Pensemos en una canasta que cuesta $100.000. Si su precio varía un {f(p,1)}%, pasa a costar {dinero(v1)}. Si al año siguiente varía un {f(q,1)}%, costará aproximadamente {dinero(v2)}. Es un ejemplo hipotético, no la trayectoria observada de una canasta real.",
         f"Entre el máximo de {f(p,1)}% de {fecha(pico['mes'])} y {fecha(a['mes'])} ({f(q,1)}%), la inflación anual cambió {f(a['ipc_anual']-pico['ipc_anual'],1)} puntos porcentuales. Esta diferencia no implica que se hayan revertido los aumentos de precios acumulados.",
         '## Por otro lado, encontrar trabajo sigue siendo difícil',
@@ -88,7 +91,7 @@ def generar():
         'Si la inflación disminuye, ¿podemos hablar de una recuperación económica completa? ¿Qué indicadores deberían tener mayor peso al evaluar si la economía está mejorando las condiciones de vida de las personas?',
         '## Sobre los datos',
         'El análisis compara tres bloques temporales: '+ '; '.join(f"{fecha(x['desde'])} a {fecha(x['hasta'])} ({x['n']} meses, {x['etapa'].lower()})" for x in ev['etapas'])+'. Estos son cortes descriptivos, no estimaciones del efecto causal de la pandemia.',
-        'El mes de la ENE corresponde al centro del trimestre móvil. Las medias de tasas anuales no son tasas acumuladas.',
+        'Y tu qué opinas, ¿Cuál será el efecto final de políticas para incentivar el empleo y políticas bajar la inflación?',
         '## Fuentes y análisis interactivo',
         '[INE: Índice de Precios al Consumidor](https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor)',
         '[INE: Encuesta Nacional de Empleo](https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion)',
