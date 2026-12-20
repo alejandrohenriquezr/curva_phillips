@@ -91,7 +91,7 @@ def generar():
         'Si la inflación disminuye, ¿podemos hablar de una recuperación económica completa? ¿Qué indicadores deberían tener mayor peso al evaluar si la economía está mejorando las condiciones de vida de las personas?',
         '## Sobre los datos',
         'El análisis compara tres bloques temporales: '+ '; '.join(f"{fecha(x['desde'])} a {fecha(x['hasta'])} ({x['n']} meses, {x['etapa'].lower()})" for x in ev['etapas'])+'. Estos son cortes descriptivos, no estimaciones del efecto causal de la pandemia.',
-        'Y tu qué opinas, ¿Cuál será el efecto final de políticas para incentivar el empleo y políticas bajar la inflación?',
+        '¿Y tú qué opinas?',
         '## Fuentes y análisis interactivo',
         '[INE: Índice de Precios al Consumidor](https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor)',
         '[INE: Encuesta Nacional de Empleo](https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion)',
