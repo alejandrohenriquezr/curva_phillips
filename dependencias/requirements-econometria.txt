@@ -1,0 +1,5 @@
+# Dependencias directas del módulo y del cargador existente.
+numpy==2.2.6
+pandas==2.2.3
+plotly==6.1.2
+statsmodels==0.14.5

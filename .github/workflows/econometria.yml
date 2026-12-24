@@ -1,0 +1,56 @@
+name: Extensión econométrica
+on:
+  push:
+    branches: [main, "validacion/econometria"]
+    paths:
+      - "codigo/econometria.py"
+      - "scripts/07_econometria.py"
+      - "tests/test_econometria.py"
+      - "dependencias/requirements-econometria.txt"
+      - "datos/**"
+      - "codigo/phillips.py"
+      - ".github/workflows/econometria.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  econometria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: dependencias/requirements-econometria.txt
+      - name: Instalar dependencias del módulo
+        run: python -m pip install -r dependencias/requirements-econometria.txt
+      - name: Pruebas unitarias
+        run: python -m unittest discover -s tests -p "test_econometria.py" -v
+      - name: Regenerar con CSV versionados
+        run: python scripts/07_econometria.py --salida resultados/econometria
+      - name: Verificar archivos generados
+        run: |
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          import json
+          p=Path("resultados/econometria")
+          m=json.loads((p/"manifiesto.json").read_text())
+          assert m["n_evaluacion"] == 24
+          names=["informe.html","manifiesto.json","estacionariedad.csv","orden_dinamico.csv","coeficientes.csv","diagnosticos.csv","estabilidad.csv","evaluacion.csv","pronosticos.csv","residuos.csv","datos.csv"]
+          for name in names:
+              assert (p/name).stat().st_size > 0
+          # La evidencia del corte de validación se registra en la salida de CI.
+          for name in names:
+              print("ECONOMETRIA_EVIDENCIA|"+name+"|"+base64.b64encode((p/name).read_bytes()).decode())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: informe-econometrico
+          path: resultados/econometria/
+          retention-days: 30
