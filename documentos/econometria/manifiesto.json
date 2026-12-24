@@ -1,0 +1,36 @@
+{
+  "transformacion": "diferencia",
+  "corte_entrenamiento": "2024-10",
+  "desde": "2011-01",
+  "hasta": "2026-10",
+  "n": 190,
+  "n_entrenamiento": 153,
+  "n_evaluacion": 24,
+  "p": 12,
+  "desde_entrenamiento": "2012-02",
+  "desde_evaluacion": "2024-11",
+  "python": "3.12.16",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "statsmodels": "0.14.5",
+  "scipy": "1.18.1",
+  "patsy": "1.0.3",
+  "fuentes_sha256": {
+    "datos/ine_ipc_chile.csv": "cd3be7105c40fa04e946c80a441cf95916b0038bdf2d6960c65ffde00d3b36ee",
+    "datos/ine_ene_chile.csv": "b7ec92796c1f819254cc2e9abace568edbac03185ef6a1ce6a98902a4698e527",
+    "datos/ine_ir_chile.csv": "ed5f461f78afc9b850302fffa12a11acfe6df03d0a3d7641c42843acc6331b89",
+    "datos/bcch_imacec_chile.csv": "536d82d9c9b3a61a8f82dceb3761af26a900e18e14b23e056ad77de9cd3dff71"
+  },
+  "fuentes_sha256_lf": {
+    "datos/ine_ipc_chile.csv": "cd3be7105c40fa04e946c80a441cf95916b0038bdf2d6960c65ffde00d3b36ee",
+    "datos/ine_ene_chile.csv": "b7ec92796c1f819254cc2e9abace568edbac03185ef6a1ce6a98902a4698e527",
+    "datos/ine_ir_chile.csv": "ed5f461f78afc9b850302fffa12a11acfe6df03d0a3d7641c42843acc6331b89",
+    "datos/bcch_imacec_chile.csv": "536d82d9c9b3a61a8f82dceb3761af26a900e18e14b23e056ad77de9cd3dff71"
+  },
+  "coincide_manifiesto_descarga_por_fuente": {
+    "datos/ine_ipc_chile.csv": true,
+    "datos/ine_ene_chile.csv": true,
+    "datos/ine_ir_chile.csv": true,
+    "datos/bcch_imacec_chile.csv": true
+  }
+}

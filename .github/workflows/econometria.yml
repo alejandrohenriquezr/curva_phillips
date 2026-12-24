@@ -8,6 +8,9 @@ on:
       - "tests/test_econometria.py"
       - "dependencias/requirements-econometria.txt"
       - "datos/**"
+      - "fuentes/actualizacion.json"
+      - "configuracion/referencias_macro.json"
+      - "documentos/econometria/**"
       - "codigo/phillips.py"
       - ".github/workflows/econometria.yml"
   workflow_dispatch:
@@ -36,7 +39,6 @@ jobs:
       - name: Verificar archivos generados
         run: |
           python - <<'PY'
-          import base64
           from pathlib import Path
           import json
           p=Path("resultados/econometria")
@@ -45,9 +47,18 @@ jobs:
           names=["informe.html","manifiesto.json","estacionariedad.csv","orden_dinamico.csv","coeficientes.csv","diagnosticos.csv","estabilidad.csv","evaluacion.csv","pronosticos.csv","residuos.csv","datos.csv"]
           for name in names:
               assert (p/name).stat().st_size > 0
-          # La evidencia del corte de validación se registra en la salida de CI.
-          for name in names:
-              print("ECONOMETRIA_EVIDENCIA|"+name+"|"+base64.b64encode((p/name).read_bytes()).decode())
+          # Si el corte coincide, comprueba los indicadores contra la evidencia versionada.
+          snapshot=Path('documentos/econometria')
+          if (snapshot/'manifiesto.json').exists():
+              previous=json.loads((snapshot/'manifiesto.json').read_text())
+              if previous['fuentes_sha256_lf']==m['fuentes_sha256_lf']:
+                  import pandas as pd
+                  for key in ['transformacion','p','n','n_evaluacion','corte_entrenamiento']:
+                      assert previous[key] == m[key], key
+                  pd.testing.assert_frame_equal(pd.read_csv(snapshot/'evaluacion.csv'),
+                                                pd.read_csv(p/'evaluacion.csv'),
+                                                check_exact=False,rtol=1e-7,atol=1e-8)
+                  print('Corte y métricas coinciden con el informe versionado')
           PY
       - uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,573 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Curva de Phillips de Chile | Extensión econométrica</title><style>
+    *{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#172b4d;font:16px/1.6 system-ui,sans-serif}
+    main{max-width:1120px;margin:auto;padding:36px 24px 64px}header{border-bottom:3px solid #197981;padding-bottom:18px}
+    h1{font-size:2.2rem;line-height:1.15;margin:14px 0}h2{font-size:1.5rem;margin:32px 0 10px}
+    .kicker{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:#196971;font-weight:700}
+    .panel{background:white;padding:22px;margin:16px 0;border:1px solid #dce5eb;border-radius:8px;overflow:auto}
+    .datos{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums;text-align:right}
+    th,td{padding:8px 10px;border-bottom:1px solid #e1e8ec;white-space:nowrap}th{background:#edf3f5;color:#21465b}
+    td:first-child,th:first-child{text-align:left}a{color:#126a79}code{background:#e8eff1;padding:2px 4px}
+    svg{width:100%;height:auto;font-family:system-ui,sans-serif;fill:#172b4d}footer{color:#52657a;font-size:.9rem}
+    </style></head><body><main>
+    <header><p class="kicker">Economía aplicada · Portafolio profesional</p><h1>Inflación y desocupación en Chile: extensión econométrica</h1><p>Alejandro Henríquez Rodríguez · Corte 2011-01 a 2026-10 · 190 meses</p></header>
+    <h2>Lectura de los resultados</h2><p>En la regresión contemporánea en niveles, un punto porcentual adicional de desocupación se asocia con +0.252 puntos porcentuales de inflación interanual (IC 95% HAC: -0.481 a 0.986). La estimación utiliza el período de entrenamiento; describe una asociación y no identifica efectos causales. El intervalo abarca cero; la pendiente no es estadísticamente distinta de cero al 5% bajo este cálculo. Además, los diagnósticos en niveles no respaldan la estacionariedad conjunta, lo que limita la inferencia de esta regresión descriptiva.</p>
+    <p>La especificación predictiva se estima en <strong>diferencia</strong> porque al menos una serie no cumple el criterio conjunto de estacionariedad en niveles. El BIC selecciona 12 rezagos de la inflación transformada. En los 24 meses reservados, el menor RMSE corresponde a <strong>persistencia</strong> (0.488 puntos porcentuales). Ninguno de los dos modelos estimados mejora la persistencia según RMSE en esta evaluación. El modelo dinámico aún presenta evidencia de autocorrelación residual a 12 rezagos. La comparación incluye la persistencia de la inflación del mes previo; este punto de referencia evita confundir ajuste estadístico con capacidad predictiva.</p>
+    <h2>Datos y método</h2><p>Se utilizan los CSV versionados del INE (IPC general en doce meses y tasa de desocupación de la ENE) y el cargador existente que integra también IR e IMACEC para conservar el período común. La ENE corresponde al mes final del trimestre móvil; el IPC es el original. No se rellena ningún mes. El entrenamiento termina en 2024-10; los modelos predictivos usan 153 observaciones desde 2012-02 y la evaluación comienza en 2024-11.</p>
+    <p>Se aplican ADF (hipótesis nula: raíz unitaria, rezagos por AIC) y KPSS (hipótesis nula: estacionariedad alrededor de una constante, ancho de banda automático), al 5%. Solo se mantienen los niveles si ADF rechaza y KPSS no rechaza en ambas series. En caso contrario se usan primeras diferencias en ambas. Las primeras diferencias también satisfacen este criterio en ambas series. Los p de KPSS pueden estar acotados por la tabla de referencia.</p>
+    <div class="panel"><table class="dataframe datos">
+  <thead>
+    <tr style="text-align: right;">
+      <th>serie</th>
+      <th>transformacion</th>
+      <th>n</th>
+      <th>ADF</th>
+      <th>p_ADF</th>
+      <th>rezagos_ADF</th>
+      <th>KPSS</th>
+      <th>p_KPSS</th>
+      <th>rezagos_KPSS</th>
+      <th>compatible</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ipc_anual</td>
+      <td>nivel</td>
+      <td>166</td>
+      <td>-1.58471</td>
+      <td>0.49127</td>
+      <td>12</td>
+      <td>0.54984</td>
+      <td>0.03044</td>
+      <td>8</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>ipc_anual</td>
+      <td>diferencia</td>
+      <td>165</td>
+      <td>-5.30289</td>
+      <td>0.00001</td>
+      <td>11</td>
+      <td>0.05726</td>
+      <td>0.10000</td>
+      <td>7</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>desocupacion</td>
+      <td>nivel</td>
+      <td>166</td>
+      <td>-2.16931</td>
+      <td>0.21757</td>
+      <td>10</td>
+      <td>0.99039</td>
+      <td>0.01000</td>
+      <td>8</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>desocupacion</td>
+      <td>diferencia</td>
+      <td>165</td>
+      <td>-3.94604</td>
+      <td>0.00172</td>
+      <td>12</td>
+      <td>0.04614</td>
+      <td>0.10000</td>
+      <td>5</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table><details><summary>Advertencias de KPSS</summary><table class="dataframe datos">
+  <thead>
+    <tr style="text-align: right;">
+      <th>serie</th>
+      <th>transformacion</th>
+      <th>nota_KPSS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ipc_anual</td>
+      <td>diferencia</td>
+      <td>The test statistic is outside of the range of p-values available in the\nlook-up table. The actual p-value is greater than the p-value returned.</td>
+    </tr>
+    <tr>
+      <td>desocupacion</td>
+      <td>nivel</td>
+      <td>The test statistic is outside of the range of p-values available in the\nlook-up table. The actual p-value is smaller than the p-value returned.</td>
+    </tr>
+    <tr>
+      <td>desocupacion</td>
+      <td>diferencia</td>
+      <td>The test statistic is outside of the range of p-values available in the\nlook-up table. The actual p-value is greater than the p-value returned.</td>
+    </tr>
+  </tbody>
+</table></details></div>
+    <p>Modelo descriptivo: inflación(t) = a + b·desocupación(t). Modelo predictivo base: y(t) = a + b·u(t−1). Modelo dinámico: y(t) = a + b·u(t−1) + Σ φ(j)·y(t−j). y y u denotan las variables transformadas de acuerdo con el diagnóstico. La persistencia de tasas anuales y la superposición de ventanas motivan evaluar rezagos de 1, 2, 3, 6 y 12 meses, con una muestra de entrenamiento idéntica. El orden se decide mediante el mínimo BIC, sin consultar el tramo final.</p>
+    <div class="panel"><table class="dataframe datos">
+  <thead>
+    <tr style="text-align: right;">
+      <th>rezagos</th>
+      <th>n</th>
+      <th>BIC</th>
+      <th>seleccionado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>153</td>
+      <td>206.20129</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>153</td>
+      <td>209.79216</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>153</td>
+      <td>208.37118</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>153</td>
+      <td>215.56158</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>153</td>
+      <td>196.90758</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table></div>
+    <h2>Coeficientes y diagnósticos</h2><p>Los errores estándar e intervalos utilizan la covarianza HAC de Newey–West con 12 rezagos y corrección de muestra pequeña. Este ajuste no elimina endogeneidad ni garantiza que las variables sean estacionarias.</p><div class="panel"><table class="dataframe datos">
+  <thead>
+    <tr style="text-align: right;">
+      <th>modelo</th>
+      <th>termino</th>
+      <th>coeficiente</th>
+      <th>error_HAC</th>
+      <th>p_HAC</th>
+      <th>IC95_inf</th>
+      <th>IC95_sup</th>
+      <th>n</th>
+      <th>R2</th>
+      <th>BIC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>descriptivo_niveles</td>
+      <td>const</td>
+      <td>2.32609</td>
+      <td>2.59421</td>
+      <td>0.37122</td>
+      <td>-2.79627</td>
+      <td>7.44845</td>
+      <td>166</td>
+      <td>0.01597</td>
+      <td>814.95479</td>
+    </tr>
+    <tr>
+      <td>descriptivo_niveles</td>
+      <td>u</td>
+      <td>0.25249</td>
+      <td>0.37162</td>
+      <td>0.49783</td>
+      <td>-0.48129</td>
+      <td>0.98627</td>
+      <td>166</td>
+      <td>0.01597</td>
+      <td>814.95479</td>
+    </tr>
+    <tr>
+      <td>base</td>
+      <td>const</td>
+      <td>0.00542</td>
+      <td>0.07654</td>
+      <td>0.94362</td>
+      <td>-0.14580</td>
+      <td>0.15664</td>
+      <td>153</td>
+      <td>0.01233</td>
+      <td>230.96677</td>
+    </tr>
+    <tr>
+      <td>base</td>
+      <td>u_lag1</td>
+      <td>-0.17095</td>
+      <td>0.08705</td>
+      <td>0.05138</td>
+      <td>-0.34293</td>
+      <td>0.00104</td>
+      <td>153</td>
+      <td>0.01233</td>
+      <td>230.96677</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>const</td>
+      <td>0.00905</td>
+      <td>0.02980</td>
+      <td>0.76195</td>
+      <td>-0.04988</td>
+      <td>0.06798</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>u_lag1</td>
+      <td>-0.13719</td>
+      <td>0.06373</td>
+      <td>0.03307</td>
+      <td>-0.26318</td>
+      <td>-0.01119</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag1</td>
+      <td>0.31394</td>
+      <td>0.08663</td>
+      <td>0.00041</td>
+      <td>0.14265</td>
+      <td>0.48522</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag2</td>
+      <td>0.02249</td>
+      <td>0.06975</td>
+      <td>0.74756</td>
+      <td>-0.11541</td>
+      <td>0.16039</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag3</td>
+      <td>0.16096</td>
+      <td>0.06240</td>
+      <td>0.01094</td>
+      <td>0.03758</td>
+      <td>0.28433</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag4</td>
+      <td>0.00891</td>
+      <td>0.04613</td>
+      <td>0.84707</td>
+      <td>-0.08230</td>
+      <td>0.10012</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag5</td>
+      <td>0.13782</td>
+      <td>0.06508</td>
+      <td>0.03598</td>
+      <td>0.00915</td>
+      <td>0.26650</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag6</td>
+      <td>0.03185</td>
+      <td>0.09323</td>
+      <td>0.73312</td>
+      <td>-0.15248</td>
+      <td>0.21619</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag7</td>
+      <td>-0.10385</td>
+      <td>0.07773</td>
+      <td>0.18371</td>
+      <td>-0.25753</td>
+      <td>0.04983</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag8</td>
+      <td>0.16299</td>
+      <td>0.08125</td>
+      <td>0.04680</td>
+      <td>0.00234</td>
+      <td>0.32364</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag9</td>
+      <td>-0.01676</td>
+      <td>0.07617</td>
+      <td>0.82612</td>
+      <td>-0.16736</td>
+      <td>0.13383</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag10</td>
+      <td>0.12146</td>
+      <td>0.05893</td>
+      <td>0.04116</td>
+      <td>0.00494</td>
+      <td>0.23797</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag11</td>
+      <td>0.00620</td>
+      <td>0.07342</td>
+      <td>0.93284</td>
+      <td>-0.13897</td>
+      <td>0.15137</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>y_lag12</td>
+      <td>-0.47110</td>
+      <td>0.07745</td>
+      <td>0.00000</td>
+      <td>-0.62423</td>
+      <td>-0.31796</td>
+      <td>153</td>
+      <td>0.46717</td>
+      <td>196.90758</td>
+    </tr>
+  </tbody>
+</table></div>
+    <p>Breusch–Godfrey (12 rezagos) examina autocorrelación residual; Breusch–Pagan (variante Koenker) heterocedasticidad; Jarque–Bera normalidad. Un p menor a 0,05 indica rechazo de la hipótesis nula bajo los supuestos de cada contraste. Durbin–Watson es descriptivo, especialmente en modelos dinámicos. La dependencia temporal limita la interpretación aislada de Breusch–Pagan y Jarque–Bera.</p>
+    <div class="panel"><table class="dataframe datos">
+  <thead>
+    <tr style="text-align: right;">
+      <th>modelo</th>
+      <th>n</th>
+      <th>media_residuo</th>
+      <th>sd_residuo</th>
+      <th>RMSE_entrenamiento</th>
+      <th>DW</th>
+      <th>BG12</th>
+      <th>p_BG12</th>
+      <th>BP</th>
+      <th>p_BP</th>
+      <th>JB</th>
+      <th>p_JB</th>
+      <th>asimetria</th>
+      <th>curtosis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>descriptivo_niveles</td>
+      <td>166</td>
+      <td>0.00000</td>
+      <td>2.74003</td>
+      <td>2.73177</td>
+      <td>0.03495</td>
+      <td>161.84872</td>
+      <td>0.00000</td>
+      <td>3.14870</td>
+      <td>0.07599</td>
+      <td>197.51020</td>
+      <td>0.00000</td>
+      <td>1.98151</td>
+      <td>6.58471</td>
+    </tr>
+    <tr>
+      <td>base</td>
+      <td>153</td>
+      <td>-0.00000</td>
+      <td>0.49970</td>
+      <td>0.49807</td>
+      <td>1.15507</td>
+      <td>67.25748</td>
+      <td>0.00000</td>
+      <td>0.21887</td>
+      <td>0.63990</td>
+      <td>2.16004</td>
+      <td>0.33959</td>
+      <td>0.06495</td>
+      <td>3.56741</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>153</td>
+      <td>-0.00000</td>
+      <td>0.36703</td>
+      <td>0.36582</td>
+      <td>2.03974</td>
+      <td>25.68982</td>
+      <td>0.01187</td>
+      <td>7.93310</td>
+      <td>0.84793</td>
+      <td>3.72448</td>
+      <td>0.15532</td>
+      <td>-0.05653</td>
+      <td>3.75594</td>
+    </tr>
+  </tbody>
+</table><svg role="img" aria-label="Residuos de entrenamiento" viewBox="0 0 820 280" xmlns="http://www.w3.org/2000/svg"><line x1="68" y1="222.0" x2="798" y2="222.0" stroke="#dce5eb"/><text x="60" y="226.0" text-anchor="end" font-size="11">-1.46</text><line x1="68" y1="171.5" x2="798" y2="171.5" stroke="#dce5eb"/><text x="60" y="175.5" text-anchor="end" font-size="11">-0.63</text><line x1="68" y1="121.0" x2="798" y2="121.0" stroke="#dce5eb"/><text x="60" y="125.0" text-anchor="end" font-size="11">0.20</text><line x1="68" y1="70.5" x2="798" y2="70.5" stroke="#dce5eb"/><text x="60" y="74.5" text-anchor="end" font-size="11">1.03</text><line x1="68" y1="20.0" x2="798" y2="20.0" stroke="#dce5eb"/><text x="60" y="24.0" text-anchor="end" font-size="11">1.86</text><text x="68.0" y="242" text-anchor="middle" font-size="11">2012-02</text><text x="188.1" y="242" text-anchor="middle" font-size="11">2014-03</text><text x="308.1" y="242" text-anchor="middle" font-size="11">2016-04</text><text x="433.0" y="242" text-anchor="middle" font-size="11">2018-06</text><text x="553.1" y="242" text-anchor="middle" font-size="11">2020-07</text><text x="673.1" y="242" text-anchor="middle" font-size="11">2022-08</text><text x="798.0" y="242" text-anchor="middle" font-size="11">2024-10</text><polyline points="68.0,121.0 72.8,173.4 77.6,149.0 82.4,158.2 87.2,156.0 92.0,147.4 96.8,128.7 101.6,122.7 106.4,127.1 111.2,181.0 116.0,173.5 120.8,128.9 125.6,152.9 130.4,119.0 135.2,163.2 140.0,138.5 144.8,72.7 149.6,118.2 154.4,137.5 159.2,146.1 164.1,163.8 168.9,77.9 173.7,98.0 178.5,134.4 183.3,104.6 188.1,103.7 192.9,63.4 197.7,112.9 202.5,168.2 207.3,137.6 212.1,126.7 216.9,112.9 221.7,73.5 226.5,159.9 231.3,204.1 236.1,139.7 240.9,139.4 245.7,145.8 250.5,139.5 255.3,138.3 260.1,105.1 264.9,122.3 269.7,109.0 274.5,159.3 279.3,170.2 284.1,140.7 288.9,106.0 293.7,112.4 298.5,139.2 303.3,144.4 308.1,147.2 312.9,132.4 317.7,129.2 322.5,145.8 327.3,167.5 332.1,153.8 336.9,152.2 341.8,131.1 346.6,148.6 351.4,129.6 356.2,137.9 361.0,129.4 365.8,130.8 370.6,139.3 375.4,185.7 380.2,133.7 385.0,122.4 389.8,161.1 394.6,108.3 399.4,133.7 404.2,112.2 409.0,141.6 413.8,142.5 418.6,143.8 423.4,123.7 428.2,131.5 433.0,99.1 437.8,120.0 442.6,136.1 447.4,104.6 452.2,148.3 457.0,140.3 461.8,146.8 466.6,159.6 471.4,133.7 476.2,116.3 481.0,137.5 485.8,110.7 490.6,138.2 495.4,139.4 500.2,130.5 505.0,157.6 509.8,105.6 514.6,129.5 519.4,123.3 524.2,102.1 529.1,105.3 533.9,141.9 538.7,147.5 543.5,162.0 548.3,122.8 553.1,129.1 557.9,130.6 562.7,92.9 567.5,145.5 572.3,159.8 577.1,123.8 581.9,132.4 586.7,152.4 591.5,126.7 596.3,108.7 601.1,116.5 605.9,123.6 610.7,96.6 615.5,121.2 620.3,107.2 625.1,92.5 629.9,94.4 634.7,108.9 639.5,106.7 644.3,126.6 649.1,33.9 653.9,63.6 658.7,73.3 663.5,72.2 668.3,97.0 673.1,71.7 677.9,157.8 682.7,187.1 687.5,103.9 692.3,164.2 697.1,164.9 701.9,156.1 706.8,178.8 711.6,201.9 716.4,208.1 721.2,201.8 726.0,200.4 730.8,204.0 735.6,143.4 740.4,140.5 745.2,146.0 750.0,189.9 754.8,142.3 759.6,91.4 764.4,181.5 769.2,113.5 774.0,129.1 778.8,129.7 783.6,108.9 788.4,124.0 793.2,167.8 798.0,98.7" fill="none" stroke="#172b4d" stroke-width="2.2"/><line x1="68" y1="268" x2="88" y2="268" stroke="#172b4d" stroke-width="3"/><text x="94" y="272" font-size="11">residuo_base</text><polyline points="68.0,124.6 72.8,158.7 77.6,148.7 82.4,149.9 87.2,143.9 92.0,150.7 96.8,116.0 101.6,111.5 106.4,123.5 111.2,169.1 116.0,144.7 120.8,118.1 125.6,137.6 130.4,120.9 135.2,166.6 140.0,131.3 144.8,89.8 149.6,132.7 154.4,136.1 159.2,144.5 164.1,150.0 168.9,105.7 173.7,127.5 178.5,134.4 183.3,126.5 188.1,108.5 192.9,103.9 197.7,151.4 202.5,145.2 207.3,137.3 212.1,135.1 216.9,129.0 221.7,103.5 226.5,148.0 231.3,191.9 236.1,139.5 240.9,126.7 245.7,130.0 250.5,96.2 255.3,109.7 260.1,129.2 264.9,134.8 269.7,105.5 274.5,159.4 279.3,127.9 284.1,144.9 288.9,132.2 293.7,117.0 298.5,148.8 303.3,146.5 308.1,158.6 312.9,134.0 317.7,118.8 322.5,130.8 327.3,148.8 332.1,153.6 336.9,164.0 341.8,124.5 346.6,127.1 351.4,104.5 356.2,139.1 361.0,131.1 365.8,137.3 370.6,135.2 375.4,177.1 380.2,121.8 385.0,132.2 389.8,166.7 394.6,106.1 399.4,133.1 404.2,112.5 409.0,156.3 413.8,133.3 418.6,145.9 423.4,118.4 428.2,129.7 433.0,131.7 437.8,123.4 442.6,142.2 447.4,119.7 452.2,151.6 457.0,137.7 461.8,139.7 466.6,152.4 471.4,138.9 476.2,121.7 481.0,135.2 485.8,112.2 490.6,128.6 495.4,135.1 500.2,137.9 505.0,137.9 509.8,102.6 514.6,141.7 519.4,122.5 524.2,129.3 529.1,112.6 533.9,150.1 538.7,157.0 543.5,144.5 548.3,126.1 553.1,127.2 557.9,125.7 562.7,100.1 567.5,143.0 572.3,154.0 577.1,120.5 581.9,115.3 586.7,143.0 591.5,125.8 596.3,110.6 601.1,147.3 605.9,137.0 610.7,104.8 615.5,142.3 620.3,99.2 625.1,113.9 629.9,121.8 634.7,124.8 639.5,126.8 644.3,158.1 649.1,53.7 653.9,96.7 658.7,100.3 663.5,112.7 668.3,118.0 673.1,106.7 677.9,195.5 682.7,172.5 687.5,99.3 692.3,165.8 697.1,156.6 701.9,160.4 706.8,119.0 711.6,172.6 716.4,153.4 721.2,131.3 726.0,150.8 730.8,124.6 735.6,109.5 740.4,135.2 745.2,102.0 750.0,179.6 754.8,115.8 759.6,82.0 764.4,196.3 769.2,112.7 774.0,158.2 778.8,144.5 783.6,152.8 788.4,153.9 793.2,172.6 798.0,100.9" fill="none" stroke="#bf6b28" stroke-width="2.2"/><line x1="248" y1="268" x2="268" y2="268" stroke="#bf6b28" stroke-width="3"/><text x="274" y="272" font-size="11">residuo_dinamico</text><text x="12" y="12" font-size="11">pp</text></svg></div>
+    <h2>Validación temporal fuera de muestra</h2><p>El tramo final queda fuera de los diagnósticos de estacionariedad, la selección de orden y la estimación. Cada predicción a un paso utiliza valores observados hasta el mes anterior y coeficientes fijos de entrenamiento. En diferencias se vuelve a la escala de inflación anual sumando la predicción al nivel previo. Se mide RMSE, MAE y sesgo (predicción menos observación), en puntos porcentuales.</p>
+    <div class="panel"><table class="dataframe datos">
+  <thead>
+    <tr style="text-align: right;">
+      <th>modelo</th>
+      <th>n</th>
+      <th>RMSE</th>
+      <th>MAE</th>
+      <th>sesgo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>persistencia</td>
+      <td>24</td>
+      <td>0.48819</td>
+      <td>0.39167</td>
+      <td>0.00833</td>
+    </tr>
+    <tr>
+      <td>base</td>
+      <td>24</td>
+      <td>0.50391</td>
+      <td>0.39813</td>
+      <td>0.00620</td>
+    </tr>
+    <tr>
+      <td>dinamico</td>
+      <td>24</td>
+      <td>0.54143</td>
+      <td>0.44449</td>
+      <td>0.02162</td>
+    </tr>
+  </tbody>
+</table><svg role="img" aria-label="Inflación anual observada y estimada en evaluación" viewBox="0 0 820 280" xmlns="http://www.w3.org/2000/svg"><line x1="68" y1="222.0" x2="798" y2="222.0" stroke="#dce5eb"/><text x="60" y="226.0" text-anchor="end" font-size="11">1.87</text><line x1="68" y1="171.5" x2="798" y2="171.5" stroke="#dce5eb"/><text x="60" y="175.5" text-anchor="end" font-size="11">2.75</text><line x1="68" y1="121.0" x2="798" y2="121.0" stroke="#dce5eb"/><text x="60" y="125.0" text-anchor="end" font-size="11">3.63</text><line x1="68" y1="70.5" x2="798" y2="70.5" stroke="#dce5eb"/><text x="60" y="74.5" text-anchor="end" font-size="11">4.52</text><line x1="68" y1="20.0" x2="798" y2="20.0" stroke="#dce5eb"/><text x="60" y="24.0" text-anchor="end" font-size="11">5.40</text><text x="68.0" y="242" text-anchor="middle" font-size="11">2024-11</text><text x="163.2" y="242" text-anchor="middle" font-size="11">2025-02</text><text x="290.2" y="242" text-anchor="middle" font-size="11">2025-06</text><text x="417.1" y="242" text-anchor="middle" font-size="11">2025-10</text><text x="544.1" y="242" text-anchor="middle" font-size="11">2026-02</text><text x="671.0" y="242" text-anchor="middle" font-size="11">2026-06</text><text x="798.0" y="242" text-anchor="middle" font-size="11">2026-10</text><polyline points="68.0,88.7 99.7,71.5 131.5,48.7 163.2,60.1 195.0,48.7 226.7,71.5 258.4,77.2 290.2,94.4 321.9,83.0 353.7,100.1 385.4,77.2 417.1,134.4 448.9,134.4 480.6,128.7 512.3,168.7 544.1,191.6 575.8,168.7 607.6,100.1 639.3,105.8 671.0,83.0 702.8,128.7 734.5,94.4 766.3,94.4 798.0,71.5" fill="none" stroke="#172b4d" stroke-width="2.2"/><line x1="68" y1="268" x2="88" y2="268" stroke="#172b4d" stroke-width="3"/><text x="94" y="272" font-size="11">ipc_observado</text><polyline points="68.0,60.1 99.7,88.7 131.5,71.5 163.2,48.7 195.0,60.1 226.7,48.7 258.4,71.5 290.2,77.2 321.9,94.4 353.7,83.0 385.4,100.1 417.1,77.2 448.9,134.4 480.6,134.4 512.3,128.7 544.1,168.7 575.8,191.6 607.6,168.7 639.3,100.1 671.0,105.8 702.8,83.0 734.5,128.7 766.3,94.4 798.0,94.4" fill="none" stroke="#bf6b28" stroke-width="2.2"/><line x1="248" y1="268" x2="268" y2="268" stroke="#bf6b28" stroke-width="3"/><text x="274" y="272" font-size="11">persistencia</text><polyline points="68.0,58.2 99.7,84.8 131.5,69.9 163.2,47.8 195.0,63.3 226.7,51.5 258.4,72.5 290.2,77.9 321.9,93.6 353.7,80.8 385.4,98.5 417.1,76.6 448.9,133.3 480.6,133.9 512.3,124.7 544.1,170.7 575.8,191.8 607.6,174.3 639.3,101.6 671.0,108.7 702.8,82.7 734.5,129.3 766.3,95.2 798.0,95.7" fill="none" stroke="#127c84" stroke-width="2.2"/><line x1="428" y1="268" x2="448" y2="268" stroke="#127c84" stroke-width="3"/><text x="454" y="272" font-size="11">base</text><polyline points="68.0,51.7 99.7,63.6 131.5,61.0 163.2,67.6 195.0,33.9 226.7,49.6 258.4,88.3 290.2,67.1 321.9,125.4 353.7,75.5 385.4,91.7 417.1,87.2 448.9,135.1 480.6,143.1 512.3,142.7 544.1,181.6 575.8,208.1 607.6,171.2 639.3,68.3 671.0,113.6 702.8,70.9 734.5,134.3 766.3,86.6 798.0,77.9" fill="none" stroke="#7b519c" stroke-width="2.2"/><line x1="608" y1="268" x2="628" y2="268" stroke="#7b519c" stroke-width="3"/><text x="634" y="272" font-size="11">dinamico</text><text x="12" y="12" font-size="11">%</text></svg></div>
+    <h2>Estabilidad por períodos</h2><p>Después de la evaluación, el modelo base se vuelve a estimar por separado para tres cortes previamente definidos: hasta 2019, 2020–2023 y desde 2024. La tabla permite comparar magnitudes e intervalos HAC de la pendiente del rezago de desocupación. No es una prueba formal de quiebre estructural; los cortes y resultados no se usan para elegir el modelo predictivo. Se omiten ventanas con menos de 24 observaciones.</p>
+    <div class="panel"><table class="dataframe datos">
+  <thead>
+    <tr style="text-align: right;">
+      <th>periodo</th>
+      <th>desde</th>
+      <th>hasta</th>
+      <th>n</th>
+      <th>coef_u_lag1</th>
+      <th>IC95_inf</th>
+      <th>IC95_sup</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hasta 2019</td>
+      <td>2012-02-01</td>
+      <td>2019-12-01</td>
+      <td>95</td>
+      <td>0.05054</td>
+      <td>-0.33618</td>
+      <td>0.43725</td>
+    </tr>
+    <tr>
+      <td>2020–2023</td>
+      <td>2020-01-01</td>
+      <td>2023-12-01</td>
+      <td>48</td>
+      <td>-0.24168</td>
+      <td>-0.46099</td>
+      <td>-0.02236</td>
+    </tr>
+    <tr>
+      <td>Desde 2024</td>
+      <td>2024-01-01</td>
+      <td>2026-10-01</td>
+      <td>34</td>
+      <td>0.47263</td>
+      <td>-0.75040</td>
+      <td>1.69566</td>
+    </tr>
+  </tbody>
+</table></div>
+    <h2>Alcance de la interpretación</h2><p>La evaluación corresponde a un ejercicio retrospectivo con el último corte versionado, no a un pronóstico en tiempo real: las series pueden sufrir revisiones y cada indicador tiene su propio calendario de publicación. El IPC de doce meses y la ENE trimestral móvil comparten observaciones entre meses consecutivos, lo que aumenta la persistencia. Factores omitidos (expectativas, oferta, política monetaria) impiden atribuir causalidad. El horizonte de un mes, las fechas de corte y el conjunto de órdenes son decisiones metodológicas del ejercicio; el resultado no es una recomendación de política monetaria.</p>
+    <h2>Reproducción y fuentes</h2><p>Desde la raíz del repositorio: <code>python -m pip install -r dependencias/requirements-econometria.txt</code> y <code>python scripts/07_econometria.py</code>. El módulo no descarga datos. Los CSV, el JSON y este informe se escriben en el directorio indicado con <code>--salida</code>. Las pruebas sintéticas comprueban continuidad, aislamiento temporal y generación de resultados. El manifiesto guarda versiones, hashes exactos y normalizados a LF, además del contraste con la descarga registrada (que puede usar CRLF).</p>
+    <p>Fuentes oficiales: <a href="https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor">INE, IPC</a>; <a href="https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion">INE, ENE</a>; <a href="https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/remuneraciones-y-costos-laborales">INE, IR</a>; <a href="https://www.bcentral.cl/web/banco-central/areas/estadisticas/imacec">BCCh, IMACEC</a>. Referencias del método: <a href="https://www.statsmodels.org/stable/examples/notebooks/generated/stationarity_detrending_adf_kpss.html">ADF y KPSS</a> y <a href="https://www.statsmodels.org/stable/diagnostic.html">diagnósticos de regresión</a>, documentación técnica de statsmodels.</p>
+    <details class="panel"><summary>Manifiesto de reproducción</summary><pre>{
+  &quot;transformacion&quot;: &quot;diferencia&quot;,
+  &quot;corte_entrenamiento&quot;: &quot;2024-10&quot;,
+  &quot;desde&quot;: &quot;2011-01&quot;,
+  &quot;hasta&quot;: &quot;2026-10&quot;,
+  &quot;n&quot;: 190,
+  &quot;n_entrenamiento&quot;: 153,
+  &quot;n_evaluacion&quot;: 24,
+  &quot;p&quot;: 12,
+  &quot;desde_entrenamiento&quot;: &quot;2012-02&quot;,
+  &quot;desde_evaluacion&quot;: &quot;2024-11&quot;,
+  &quot;python&quot;: &quot;3.12.16&quot;,
+  &quot;numpy&quot;: &quot;2.2.6&quot;,
+  &quot;pandas&quot;: &quot;2.2.3&quot;,
+  &quot;statsmodels&quot;: &quot;0.14.5&quot;,
+  &quot;scipy&quot;: &quot;1.18.1&quot;,
+  &quot;patsy&quot;: &quot;1.0.3&quot;,
+  &quot;fuentes_sha256&quot;: {
+    &quot;datos/ine_ipc_chile.csv&quot;: &quot;cd3be7105c40fa04e946c80a441cf95916b0038bdf2d6960c65ffde00d3b36ee&quot;,
+    &quot;datos/ine_ene_chile.csv&quot;: &quot;b7ec92796c1f819254cc2e9abace568edbac03185ef6a1ce6a98902a4698e527&quot;,
+    &quot;datos/ine_ir_chile.csv&quot;: &quot;ed5f461f78afc9b850302fffa12a11acfe6df03d0a3d7641c42843acc6331b89&quot;,
+    &quot;datos/bcch_imacec_chile.csv&quot;: &quot;536d82d9c9b3a61a8f82dceb3761af26a900e18e14b23e056ad77de9cd3dff71&quot;
+  },
+  &quot;fuentes_sha256_lf&quot;: {
+    &quot;datos/ine_ipc_chile.csv&quot;: &quot;cd3be7105c40fa04e946c80a441cf95916b0038bdf2d6960c65ffde00d3b36ee&quot;,
+    &quot;datos/ine_ene_chile.csv&quot;: &quot;b7ec92796c1f819254cc2e9abace568edbac03185ef6a1ce6a98902a4698e527&quot;,
+    &quot;datos/ine_ir_chile.csv&quot;: &quot;ed5f461f78afc9b850302fffa12a11acfe6df03d0a3d7641c42843acc6331b89&quot;,
+    &quot;datos/bcch_imacec_chile.csv&quot;: &quot;536d82d9c9b3a61a8f82dceb3761af26a900e18e14b23e056ad77de9cd3dff71&quot;
+  },
+  &quot;coincide_manifiesto_descarga_por_fuente&quot;: {
+    &quot;datos/ine_ipc_chile.csv&quot;: true,
+    &quot;datos/ine_ene_chile.csv&quot;: true,
+    &quot;datos/ine_ir_chile.csv&quot;: true,
+    &quot;datos/bcch_imacec_chile.csv&quot;: true
+  }
+}</pre></details>
+    <footer>Desarrollo personal; no constituye una publicación oficial del INE ni del Banco Central de Chile.</footer></main></body></html>

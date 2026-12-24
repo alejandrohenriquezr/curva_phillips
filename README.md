@@ -32,6 +32,12 @@ El código armoniza meses y conserva la intersección de observaciones completas
 **Competencias demostradas por el proyecto:** integración de series oficiales, análisis económico y estadístico, validación y trazabilidad del procesamiento, automatización en Python, reproducibilidad y comunicación interactiva de resultados. Es un proyecto de análisis personal, no una publicación institucional.
 
 
+## Extensión econométrica (diciembre de 2026)
+
+[Metodología, resultados y reproducción](documentos/econometria/README.md) · [Informe HTML descargable](documentos/econometria/informe.html) · [Pruebas automatizadas](.github/workflows/econometria.yml)
+
+Módulo independiente que incorpora ADF/KPSS, regresión base y dinámica con orden seleccionado en entrenamiento, intervalos HAC, diagnóstico residual y comparación por períodos. La validación temporal de 24 meses muestra que la persistencia supera los modelos estimados en el corte de octubre de 2026. El análisis descriptivo y las visualizaciones originales mantienen sus funciones y su flujo de publicación.
+
 ## Qué responde el análisis
 
 - ¿Cómo cambiaron el empleo, la inflación, los salarios reales y la actividad a lo largo de la muestra?
