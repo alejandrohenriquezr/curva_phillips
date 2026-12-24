@@ -4,6 +4,34 @@ Este repositorio estudia cómo evolucionan la inflación, la desocupación, las 
 
 El objetivo es describir las trayectorias de los indicadores y comparar su relación antes, durante y después de la ventana de pandemia. Se distinguen los cambios en niveles de los índices, las tasas interanuales y las diferencias en puntos porcentuales. El ejercicio no estima causalidad, una NAIRU propia ni recomendaciones de política monetaria.
 
+## Portafolio profesional: análisis macroeconómico reproducible
+
+**Objetivo.** Explorar la relación entre inflación y desocupación en Chile, situándola en el contexto de las remuneraciones reales y la actividad económica. El problema es integrar indicadores de distinta periodicidad y rezagos de publicación sin confundir correlación, cambios de tasas y cambios de niveles.
+
+[Ver visualización interactiva y análisis](https://alejandrohenriquezr.github.io/curva_phillips/) · [Metodología](documentos/METODOLOGIA.md) · [Fuentes y referencias](fuentes/REFERENCIAS.md) · [Corte y hashes](fuentes/actualizacion.json)
+
+### Datos, metodología y trazabilidad
+
+| Fuente | Variable | Tratamiento |
+| --- | --- | --- |
+| INE – IPC | Inflación general | Variación en doce meses publicada; IPC original por defecto. |
+| INE – ENE | Tasa de desocupación | Trimestre móvil asignado a su mes final por defecto. |
+| INE – Índice de Remuneraciones | Remuneraciones reales | Variación interanual del IR real; el área representa su magnitud y el detalle conserva el signo. |
+| Banco Central de Chile – BDE | IMACEC | Índice original para el promedio móvil de tres meses y serie desestacionalizada oficial para la comparación interanual. |
+
+El código armoniza meses y conserva la intersección de observaciones completas. Compara etapas mediante medias, extremos, correlación de Pearson y cambios entre niveles o tasas; no estima una curva causal. El modo predeterminado de `load_data` y `load_imacec` es la alineación al mes final (t−2, t−1, t); el mes central es una alternativa explícita que requiere un dato posterior. La [referencia histórica de NAIRU](fuentes/REFERENCIAS.md) y la meta de inflación sirven como referencias ilustrativas.
+
+**Flujo:** fuentes oficiales → descarga y preparación en directorio temporal → verificación de fechas, cobertura y cruces → pruebas automatizadas → cuaderno ejecutado → figuras, tablas y reporte → GitHub Pages.
+
+**Controles verificables.** El código exige fechas únicas y cruces uno a uno, detecta huecos del IMACEC y rechaza reducciones de cobertura; registra fecha UTC, período común y SHA-256. Las pruebas de [`tests/`](tests/) cubren, entre otros aspectos, alineación, fórmulas, gráficos, actualización y tratamiento X-13. El [workflow histórico del 20-12-2026](https://github.com/alejandrohenriquezr/curva_phillips/actions/runs/50629587596) terminó correctamente; ese registro no sustituye una nueva validación del entorno. El modo local permite reproducir el corte sin descargar nuevas series.
+
+**Resultados disponibles.** El [manifiesto versionado](fuentes/actualizacion.json) registra 190 meses comunes, enero de 2011 a octubre de 2026, en la descarga del 19-12-2026. El sitio y cada edición pueden tener fechas distintas: comprueba su corte antes de citar resultados. El notebook y las salidas permiten revisar la evolución por etapas, la cobertura y los meses excluidos.
+
+**Límites.** El análisis es descriptivo y retrospectivo. La cobertura depende del último mes común y de revisiones de las fuentes; las tasas calculadas del IMACEC pueden diferir de las oficiales por redondeo. No estima NAIRU ni efectos causales, ni proporciona recomendaciones de política monetaria. El ajuste X-13 del IPC es experimental, no oficial.
+
+**Competencias demostradas por el proyecto:** integración de series oficiales, análisis económico y estadístico, validación y trazabilidad del procesamiento, automatización en Python, reproducibilidad y comunicación interactiva de resultados. Es un proyecto de análisis personal, no una publicación institucional.
+
+
 ## Qué responde el análisis
 
 - ¿Cómo cambiaron el empleo, la inflación, los salarios reales y la actividad a lo largo de la muestra?
@@ -46,7 +74,7 @@ Desde la carpeta del repositorio, en PowerShell:
 
 El instalador selecciona un Python compatible, crea `venv`, instala paquetes binarios y comprueba sus dependencias. Si encuentra un entorno incompatible, lo conserva como respaldo y crea otro. No necesitas compilar pandas ni instalar Visual Studio.
 
-El segundo comando descarga las cuatro fuentes oficiales, las valida, ejecuta las pruebas y genera el cuaderno, los gráficos, el análisis por etapas, el sitio. Si una descarga o validación falla, el proceso se detiene y no presenta el corte anterior como una actualización nueva.
+El segundo comando descarga las cuatro fuentes oficiales, las valida, ejecuta las pruebas y genera el cuaderno, los gráficos, el análisis por etapas, el sitio. Si falla la validación o se reduce la cobertura, el proceso se detiene. Si la descarga del BCCh falla, el código puede reutilizar el IMACEC local y sus metadatos; comprueba la advertencia, el corte y los hashes para distinguir una actualización completa de una parcial.
 
 También puedes ejecutar el mismo proceso directamente:
 
