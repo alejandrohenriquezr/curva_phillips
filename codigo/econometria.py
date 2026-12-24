@@ -5,6 +5,7 @@ import hashlib
 import html
 import json
 import platform
+from importlib.metadata import version
 import warnings
 
 import numpy as np
@@ -215,6 +216,15 @@ def render(result, metadata):
     diff_ok = f["estacionariedad"].query("transformacion == 'diferencia'").compatible.all()
     diff_note = ("Las primeras diferencias también satisfacen este criterio en ambas series." if diff_ok
                  else "Al menos una primera diferencia tampoco satisface el criterio conjunto; los modelos son exploratorios y sus intervalos deben leerse con cautela.")
+    desc_note = ("El intervalo abarca cero; la pendiente no es estadísticamente distinta de cero al 5% bajo este cálculo." if c.IC95_inf <= 0 <= c.IC95_sup else "El intervalo no abarca cero bajo este cálculo.")
+    if mode == "diferencia":
+        desc_note += " Además, los diagnósticos en niveles no respaldan la estacionariedad conjunta, lo que limita la inferencia de esta regresión descriptiva."
+    dyn = f["diagnosticos"].query("modelo == 'dinamico'").iloc[0]
+    autocorr = ("El modelo dinámico aún presenta evidencia de autocorrelación residual a 12 rezagos." if dyn.p_BG12 < ALPHA else "El contraste de Breusch–Godfrey no rechaza la ausencia de autocorrelación hasta 12 rezagos para el modelo dinámico.")
+    if best.modelo == "persistencia":
+        prediction_note = "Ninguno de los dos modelos estimados mejora la persistencia según RMSE en esta evaluación."
+    else:
+        prediction_note = "El menor RMSE del modelo estimado frente a persistencia se circunscribe a este tramo de evaluación."
     station_warnings = f["estacionariedad"].loc[f["estacionariedad"].nota_KPSS.ne(""), ["serie","transformacion","nota_KPSS"]]
     warns = station_warnings.to_html(index=False,border=0,classes="datos",escape=True) if len(station_warnings) else "<p>Sin advertencias de interpolación.</p>"
     css = """
@@ -230,8 +240,8 @@ def render(result, metadata):
     """
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Curva de Phillips de Chile | Extensión econométrica</title><style>{css}</style></head><body><main>
     <header><p class="kicker">Economía aplicada · Portafolio profesional</p><h1>Inflación y desocupación en Chile: extensión econométrica</h1><p>Alejandro Henríquez Rodríguez · Corte {f['desde']} a {f['hasta']} · {f['n']} meses</p></header>
-    <h2>Lectura de los resultados</h2><p>En la regresión contemporánea en niveles, un punto porcentual adicional de desocupación se asocia con {c.coeficiente:+.3f} puntos porcentuales de inflación interanual (IC 95% HAC: {c.IC95_inf:.3f} a {c.IC95_sup:.3f}). La estimación utiliza el período de entrenamiento; describe una asociación y no identifica efectos causales.</p>
-    <p>La especificación predictiva se estima en <strong>{mode}</strong> porque {markers}. El BIC selecciona {f['p']} rezagos de la inflación transformada. En los {f['n_evaluacion']} meses reservados, el menor RMSE corresponde a <strong>{best.modelo}</strong> ({best.RMSE:.3f} puntos porcentuales). La comparación incluye la persistencia de la inflación del mes previo; este punto de referencia evita confundir ajuste estadístico con capacidad predictiva.</p>
+    <h2>Lectura de los resultados</h2><p>En la regresión contemporánea en niveles, un punto porcentual adicional de desocupación se asocia con {c.coeficiente:+.3f} puntos porcentuales de inflación interanual (IC 95% HAC: {c.IC95_inf:.3f} a {c.IC95_sup:.3f}). La estimación utiliza el período de entrenamiento; describe una asociación y no identifica efectos causales. {desc_note}</p>
+    <p>La especificación predictiva se estima en <strong>{mode}</strong> porque {markers}. El BIC selecciona {f['p']} rezagos de la inflación transformada. En los {f['n_evaluacion']} meses reservados, el menor RMSE corresponde a <strong>{best.modelo}</strong> ({best.RMSE:.3f} puntos porcentuales). {prediction_note} {autocorr} La comparación incluye la persistencia de la inflación del mes previo; este punto de referencia evita confundir ajuste estadístico con capacidad predictiva.</p>
     <h2>Datos y método</h2><p>Se utilizan los CSV versionados del INE (IPC general en doce meses y tasa de desocupación de la ENE) y el cargador existente que integra también IR e IMACEC para conservar el período común. La ENE corresponde al mes final del trimestre móvil; el IPC es el original. No se rellena ningún mes. El entrenamiento termina en {f['corte_entrenamiento']}; los modelos predictivos usan {f['n_entrenamiento']} observaciones desde {f['desde_entrenamiento']} y la evaluación comienza en {f['desde_evaluacion']}.</p>
     <p>Se aplican ADF (hipótesis nula: raíz unitaria, rezagos por AIC) y KPSS (hipótesis nula: estacionariedad alrededor de una constante, ancho de banda automático), al 5%. Solo se mantienen los niveles si ADF rechaza y KPSS no rechaza en ambas series. En caso contrario se usan primeras diferencias en ambas. {diff_note if mode=="diferencia" else ""} Los p de KPSS pueden estar acotados por la tabla de referencia.</p>
     <div class="panel">{table('estacionariedad',('nota_KPSS',))}<details><summary>Advertencias de KPSS</summary>{warns}</details></div>
@@ -245,8 +255,8 @@ def render(result, metadata):
     <h2>Estabilidad por períodos</h2><p>Después de la evaluación, el modelo base se vuelve a estimar por separado para tres cortes previamente definidos: hasta 2019, 2020–2023 y desde 2024. La tabla permite comparar magnitudes e intervalos HAC de la pendiente del rezago de desocupación. No es una prueba formal de quiebre estructural; los cortes y resultados no se usan para elegir el modelo predictivo. Se omiten ventanas con menos de 24 observaciones.</p>
     <div class="panel">{table('estabilidad')}</div>
     <h2>Alcance de la interpretación</h2><p>La evaluación corresponde a un ejercicio retrospectivo con el último corte versionado, no a un pronóstico en tiempo real: las series pueden sufrir revisiones y cada indicador tiene su propio calendario de publicación. El IPC de doce meses y la ENE trimestral móvil comparten observaciones entre meses consecutivos, lo que aumenta la persistencia. Factores omitidos (expectativas, oferta, política monetaria) impiden atribuir causalidad. El horizonte de un mes, las fechas de corte y el conjunto de órdenes son decisiones metodológicas del ejercicio; el resultado no es una recomendación de política monetaria.</p>
-    <h2>Reproducción y fuentes</h2><p>Desde la raíz del repositorio: <code>python -m pip install -r dependencias/requirements-econometria.txt</code> y <code>python scripts/07_econometria.py</code>. El módulo no descarga datos. Los CSV, el JSON y este informe se escriben en el directorio indicado con <code>--salida</code>. Las pruebas sintéticas comprueban continuidad, aislamiento temporal y generación de resultados. El manifiesto guarda versiones y hashes de entrada.</p>
-    <p>Fuentes oficiales: <a href="https://www.ine.gob.cl/estadisticas/economia/indices-de-precio-e-inflacion/indice-de-precios-al-consumidor">INE, IPC</a>; <a href="https://www.ine.gob.cl/estadisticas/sociales/mercado-laboral/ocupacion-y-desocupacion">INE, ENE</a>; <a href="https://www.bcentral.cl/areas/estadisticas/imacec">BCCh, IMACEC</a>. Referencias del método: <a href="https://www.statsmodels.org/stable/examples/notebooks/generated/stationarity_detrending_adf_kpss.html">ADF y KPSS</a> y <a href="https://www.statsmodels.org/stable/diagnostic.html">diagnósticos de regresión</a>, documentación técnica de statsmodels.</p>
+    <h2>Reproducción y fuentes</h2><p>Desde la raíz del repositorio: <code>python -m pip install -r dependencias/requirements-econometria.txt</code> y <code>python scripts/07_econometria.py</code>. El módulo no descarga datos. Los CSV, el JSON y este informe se escriben en el directorio indicado con <code>--salida</code>. Las pruebas sintéticas comprueban continuidad, aislamiento temporal y generación de resultados. El manifiesto guarda versiones, hashes exactos y normalizados a LF, además del contraste con la descarga registrada (que puede usar CRLF).</p>
+    <p>Fuentes oficiales: <a href="https://www.ine.gob.cl/estadisticas-por-tema/precios-e-inflacion/indice-de-precios-al-consumidor">INE, IPC</a>; <a href="https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/ocupacion-y-desocupacion">INE, ENE</a>; <a href="https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/remuneraciones-y-costos-laborales">INE, IR</a>; <a href="https://www.bcentral.cl/web/banco-central/areas/estadisticas/imacec">BCCh, IMACEC</a>. Referencias del método: <a href="https://www.statsmodels.org/stable/examples/notebooks/generated/stationarity_detrending_adf_kpss.html">ADF y KPSS</a> y <a href="https://www.statsmodels.org/stable/diagnostic.html">diagnósticos de regresión</a>, documentación técnica de statsmodels.</p>
     <details class="panel"><summary>Manifiesto de reproducción</summary><pre>{html.escape(json.dumps(metadata,ensure_ascii=False,indent=2))}</pre></details>
     <footer>Desarrollo personal; no constituye una publicación oficial del INE ni del Banco Central de Chile.</footer></main></body></html>"""
 
@@ -260,9 +270,18 @@ def main(argv=None):
     d, _, _ = load_data(args.repo, alignment="final", ipc_ajuste="original")
     result = run_analysis(d, args.holdout)
     metadata = {k:v for k,v in result.items() if not isinstance(v,pd.DataFrame)}
+    # Se registran bytes exactos y los hashes normalizados para comparar clones Windows/Linux.
+    raw = {p:(args.repo/p).read_bytes() for p in SOURCES}
+    normalized = {p:b.replace(b'\r\n',b'\n') for p,b in raw.items()}
+    recorded = json.loads((args.repo/'fuentes'/'actualizacion.json').read_text(encoding='utf-8-sig')).get('sha256',{})
+    # El manifiesto existente puede registrar las fuentes descargadas con CRLF.
     metadata.update({"python":platform.python_version(),"numpy":np.__version__,"pandas":pd.__version__,
-                     "statsmodels":statsmodels.__version__,"fuentes_sha256":{
-                         p:hashlib.sha256((args.repo/p).read_bytes()).hexdigest() for p in SOURCES}})
+                     "statsmodels":statsmodels.__version__,"scipy":version("scipy"),"patsy":version("patsy"),
+                     "fuentes_sha256":{p:hashlib.sha256(b).hexdigest() for p,b in raw.items()},
+                     "fuentes_sha256_lf":{p:hashlib.sha256(b).hexdigest() for p,b in normalized.items()},
+                     "coincide_manifiesto_descarga_por_fuente":{p:recorded.get(p) in {
+                         hashlib.sha256(raw[p]).hexdigest(),hashlib.sha256(b).hexdigest(),
+                         hashlib.sha256(b.replace(b'\n',b'\r\n')).hexdigest()} for p,b in normalized.items()}})
     args.salida.mkdir(parents=True,exist_ok=True)
     for name, frame in result.items():
         if isinstance(frame,pd.DataFrame):
